@@ -1,0 +1,80 @@
+import {
+  renderFullResolutionCanvas,
+  type ProcessImageOptions,
+} from "@/lib/image-processing";
+import type { ExportFormat } from "@/types/editor";
+
+const JPEG_EXPORT_QUALITY = 0.92;
+
+/** Derive a clean output filename while preserving the base name. */
+export function buildExportFilename(
+  originalName: string,
+  format: ExportFormat
+): string {
+  const dotIndex = originalName.lastIndexOf(".");
+  const baseName =
+    dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName || "image";
+  const sanitized = baseName
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const ext = format === "png" ? "png" : "jpg";
+  return `${sanitized || "image"}-faceblur.${ext}`;
+}
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mimeType: string,
+  quality?: number
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error("Failed to encode image in the browser."));
+        }
+      },
+      mimeType,
+      quality
+    );
+  });
+}
+
+/**
+ * Render the processed image at full original dimensions and trigger a local
+ * browser download in PNG or JPEG format.
+ */
+export async function exportProcessedImage(
+  sourceImage: HTMLImageElement,
+  options: ProcessImageOptions,
+  format: ExportFormat,
+  originalFilename: string
+): Promise<{ filename: string; width: number; height: number; size: number }> {
+  const canvas = renderFullResolutionCanvas(sourceImage, options);
+  const mimeType = format === "png" ? "image/png" : "image/jpeg";
+  const quality = format === "jpeg" ? JPEG_EXPORT_QUALITY : undefined;
+
+  const blob = await canvasToBlob(canvas, mimeType, quality);
+  const filename = buildExportFilename(originalFilename, format);
+
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  return {
+    filename,
+    width: canvas.width,
+    height: canvas.height,
+    size: blob.size,
+  };
+}

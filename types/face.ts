@@ -1,0 +1,27 @@
+/** A rectangular region of an image, expressed in source-image pixels. */
+export interface FaceBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** A face returned by the on-device detector, ready for selection and processing. */
+export interface DetectedFace {
+  /** Stable identifier used for selection and highlight state. */
+  id: string;
+  /** Bounding box in source-image pixels. */
+  box: FaceBox;
+  /** Detector confidence between 0 and 1. */
+  confidence: number;
+  /** Square padded crop of the face, encoded as a data URL. */
+  thumbnail: string;
+  /** True when the face box was drawn manually by the user. */
+  isManual?: boolean;
+}
+
+/** The subset of a face consumed by the image-processing pipeline. */
+export interface FaceRegion {
+  id: string;
+  box: FaceBox;
+}

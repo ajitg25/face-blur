@@ -1,0 +1,578 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import {
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  Maximize2,
+  Plus,
+  RefreshCw,
+  ScanFace,
+  TriangleAlert,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { detectFacesInImage } from "@/lib/face-detection";
+import { renderProcessedCanvas } from "@/lib/image-processing";
+import { cn } from "@/lib/utils";
+import { MAX_ZOOM, MIN_ZOOM, useEditorStore } from "@/store/editor-store";
+
+interface DraftBox {
+  startX: number;
+  startY: number;
+  currentX: number;
+  currentY: number;
+}
+
+export function ImageCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
+  const [draftBox, setDraftBox] = useState<DraftBox | null>(null);
+
+  const imageElement = useEditorStore((s) => s.imageElement);
+  const imageUrl = useEditorStore((s) => s.imageUrl);
+  const imageMetadata = useEditorStore((s) => s.imageMetadata);
+  const detectedFaces = useEditorStore((s) => s.detectedFaces);
+  const selectedFaceIds = useEditorStore((s) => s.selectedFaceIds);
+  const activeFaceId = useEditorStore((s) => s.activeFaceId);
+
+  const blurIntensity = useEditorStore((s) => s.blurIntensity);
+  const effectType = useEditorStore((s) => s.effectType);
+  const solidColor = useEditorStore((s) => s.solidColor);
+  const faceEmoji = useEditorStore((s) => s.faceEmoji);
+
+  const zoomLevel = useEditorStore((s) => s.zoomLevel);
+  const zoomMode = useEditorStore((s) => s.zoomMode);
+  const showBefore = useEditorStore((s) => s.showBefore);
+  const showBoundingBoxes = useEditorStore((s) => s.showBoundingBoxes);
+  const isDrawingMode = useEditorStore((s) => s.isDrawingMode);
+
+  const detectionStatus = useEditorStore((s) => s.detectionStatus);
+  const detectionError = useEditorStore((s) => s.detectionError);
+
+  const toggleFace = useEditorStore((s) => s.toggleFace);
+  const setActiveFace = useEditorStore((s) => s.setActiveFace);
+  const addManualFace = useEditorStore((s) => s.addManualFace);
+  const setDrawingMode = useEditorStore((s) => s.setDrawingMode);
+  const toggleDrawingMode = useEditorStore((s) => s.toggleDrawingMode);
+  const zoomIn = useEditorStore((s) => s.zoomIn);
+  const zoomOut = useEditorStore((s) => s.zoomOut);
+  const fitToScreen = useEditorStore((s) => s.fitToScreen);
+  const setShowBefore = useEditorStore((s) => s.setShowBefore);
+  const toggleBoundingBoxes = useEditorStore((s) => s.toggleBoundingBoxes);
+  const setDetectionStatus = useEditorStore((s) => s.setDetectionStatus);
+  const setDetectedFaces = useEditorStore((s) => s.setDetectedFaces);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const updateSize = () => {
+      const rect = container.getBoundingClientRect();
+      setViewportSize({
+        width: Math.max(0, rect.width - 48),
+        height: Math.max(0, rect.height - 72),
+      });
+    };
+
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  // Cancel manual box drawing when pressing Escape.
+  useEffect(() => {
+    if (!isDrawingMode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDraftBox(null);
+        setDrawingMode(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDrawingMode, setDrawingMode]);
+
+  const naturalWidth = imageMetadata?.width ?? imageElement?.naturalWidth ?? 1;
+  const naturalHeight =
+    imageMetadata?.height ?? imageElement?.naturalHeight ?? 1;
+
+  const fitScale = useMemo(() => {
+    if (viewportSize.width <= 0 || viewportSize.height <= 0) return 1;
+    const rawFit = Math.min(
+      viewportSize.width / naturalWidth,
+      viewportSize.height / naturalHeight
+    );
+    return Math.min(rawFit, 1.5);
+  }, [viewportSize.width, viewportSize.height, naturalWidth, naturalHeight]);
+
+  const effectiveScale = zoomMode === "fit" ? fitScale : zoomLevel;
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      if (event.deltaY < 0) {
+        useEditorStore.getState().zoomIn(effectiveScale);
+      } else {
+        useEditorStore.getState().zoomOut(effectiveScale);
+      }
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, [effectiveScale]);
+
+  const displayWidth = Math.max(1, Math.round(naturalWidth * effectiveScale));
+  const displayHeight = Math.max(1, Math.round(naturalHeight * effectiveScale));
+
+  const selectedSet = useMemo(
+    () => new Set(selectedFaceIds),
+    [selectedFaceIds]
+  );
+
+  const selectedFaces = useMemo(
+    () => detectedFaces.filter((face) => selectedSet.has(face.id)),
+    [detectedFaces, selectedSet]
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !imageElement) return;
+
+    const rafId = requestAnimationFrame(() => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetWidth = Math.min(
+        naturalWidth,
+        Math.max(1, Math.round(displayWidth * dpr))
+      );
+      const targetHeight = Math.min(
+        naturalHeight,
+        Math.max(1, Math.round(displayHeight * dpr))
+      );
+
+      renderProcessedCanvas(
+        canvas,
+        imageElement,
+        {
+          faces: showBefore ? [] : selectedFaces,
+          effect: effectType,
+          intensity: blurIntensity,
+          solidColor,
+          emoji: faceEmoji,
+        },
+        targetWidth,
+        targetHeight
+      );
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [
+    imageElement,
+    naturalWidth,
+    naturalHeight,
+    displayWidth,
+    displayHeight,
+    showBefore,
+    selectedFaces,
+    effectType,
+    blurIntensity,
+    solidColor,
+    faceEmoji,
+  ]);
+
+  const handleRetryDetection = useCallback(async () => {
+    if (!imageElement || !imageUrl) return;
+    try {
+      const faces = await detectFacesInImage(imageElement, (stage) => {
+        if (useEditorStore.getState().imageUrl === imageUrl) {
+          setDetectionStatus(stage);
+        }
+      });
+      if (useEditorStore.getState().imageUrl === imageUrl) {
+        setDetectedFaces(faces);
+      }
+    } catch (err) {
+      if (useEditorStore.getState().imageUrl === imageUrl) {
+        setDetectionStatus(
+          "error",
+          err instanceof Error ? err.message : "Face detection failed."
+        );
+      }
+    }
+  }, [imageElement, imageUrl, setDetectedFaces, setDetectionStatus]);
+
+  const getClampedPoint = (clientX: number, clientY: number) => {
+    const rect = overlayRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return {
+      x: Math.max(0, Math.min(displayWidth, clientX - rect.left)),
+      y: Math.max(0, Math.min(displayHeight, clientY - rect.top)),
+    };
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDrawingMode) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const pt = getClampedPoint(event.clientX, event.clientY);
+    setDraftBox({
+      startX: pt.x,
+      startY: pt.y,
+      currentX: pt.x,
+      currentY: pt.y,
+    });
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDrawingMode || !draftBox) return;
+    const pt = getClampedPoint(event.clientX, event.clientY);
+    setDraftBox((prev) =>
+      prev ? { ...prev, currentX: pt.x, currentY: pt.y } : null
+    );
+  };
+
+  const finishDrawing = () => {
+    if (!draftBox) return;
+    const left = Math.min(draftBox.startX, draftBox.currentX);
+    const top = Math.min(draftBox.startY, draftBox.currentY);
+    const width = Math.abs(draftBox.currentX - draftBox.startX);
+    const height = Math.abs(draftBox.currentY - draftBox.startY);
+    setDraftBox(null);
+
+    const srcBox = {
+      x: Math.round(left / effectiveScale),
+      y: Math.round(top / effectiveScale),
+      width: Math.round(width / effectiveScale),
+      height: Math.round(height / effectiveScale),
+    };
+
+    if (srcBox.width >= 12 && srcBox.height >= 12) {
+      addManualFace(srcBox);
+      toast.success("Added manual face region.");
+    }
+  };
+
+  const draftRectStyle = draftBox
+    ? {
+        left: Math.min(draftBox.startX, draftBox.currentX),
+        top: Math.min(draftBox.startY, draftBox.currentY),
+        width: Math.abs(draftBox.currentX - draftBox.startX),
+        height: Math.abs(draftBox.currentY - draftBox.startY),
+      }
+    : null;
+
+  const zoomPercent = Math.round(effectiveScale * 100);
+  const isBusyDetecting =
+    detectionStatus === "loading" || detectionStatus === "detecting";
+
+  return (
+    <div className="relative flex flex-1 flex-col overflow-hidden bg-muted/35">
+      <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-2 px-4">
+        {isBusyDetecting ? (
+          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-border bg-background/95 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
+            <LoaderCircle className="size-3.5 animate-spin text-primary" />
+            <span>
+              {detectionStatus === "loading"
+                ? "Loading on-device face detector…"
+                : "Scanning photo for faces…"}
+            </span>
+          </div>
+        ) : null}
+
+        {isDrawingMode ? (
+          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/95 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
+            <Plus className="size-3.5 text-primary" />
+            <span>Click and drag on the photo to add a face · Esc to cancel</span>
+            <button
+              type="button"
+              onClick={() => {
+                setDraftBox(null);
+                setDrawingMode(false);
+              }}
+              className="ml-1 inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground hover:bg-muted/80"
+            >
+              <X className="mr-0.5 size-3" />
+              Cancel
+            </button>
+          </div>
+        ) : null}
+
+        {showBefore ? (
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-foreground px-3 py-1 text-xs font-medium text-background shadow-sm">
+            <Eye className="size-3.5" />
+            <span>Showing original image (Before)</span>
+          </div>
+        ) : null}
+
+        {detectionStatus === "ready" &&
+        detectedFaces.length === 0 &&
+        !isDrawingMode ? (
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-border bg-background/95 px-3.5 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur-sm">
+            <ScanFace className="size-4 shrink-0 text-foreground/70" />
+            <span>
+              No faces detected automatically. Use <strong>Add face</strong> to
+              mark faces manually.
+            </span>
+          </div>
+        ) : null}
+
+        {detectionStatus === "error" ? (
+          <div className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-destructive/40 bg-background/95 px-3.5 py-2 text-xs text-destructive shadow-sm backdrop-blur-sm">
+            <TriangleAlert className="size-4 shrink-0" />
+            <span>{detectionError || "Face detection failed."}</span>
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void handleRetryDetection()}
+            >
+              <RefreshCw className="size-3" />
+              Retry
+            </Button>
+          </div>
+        ) : null}
+      </div>
+
+      <div
+        ref={containerRef}
+        className="flex flex-1 items-center justify-center overflow-auto p-6 pb-20"
+      >
+        <div
+          ref={overlayRef}
+          className="relative shrink-0 overflow-hidden rounded-lg border border-border/80 bg-card shadow-sm"
+          style={{
+            width: displayWidth,
+            height: displayHeight,
+          }}
+        >
+          <canvas ref={canvasRef} className="block h-full w-full select-none" />
+
+          {showBoundingBoxes && !showBefore && detectedFaces.length > 0 ? (
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-0",
+                isDrawingMode && "opacity-55"
+              )}
+            >
+              {detectedFaces.map((face, index) => {
+                const isSelected = selectedSet.has(face.id);
+                const isActive = activeFaceId === face.id;
+
+                const left = face.box.x * effectiveScale;
+                const top = face.box.y * effectiveScale;
+                const width = face.box.width * effectiveScale;
+                const height = face.box.height * effectiveScale;
+
+                return (
+                  <button
+                    key={face.id}
+                    type="button"
+                    onClick={() => toggleFace(face.id)}
+                    onMouseEnter={() => setActiveFace(face.id)}
+                    onMouseLeave={() => setActiveFace(null)}
+                    aria-label={`Face ${index + 1}, ${isSelected ? "hidden" : "visible"}. Click to toggle.`}
+                    aria-pressed={isSelected}
+                    style={{ left, top, width, height }}
+                    className={cn(
+                      "group absolute cursor-pointer rounded-md transition-all duration-150 outline-none focus-visible:ring-3 focus-visible:ring-sky-500",
+                      isDrawingMode ? "pointer-events-none" : "pointer-events-auto",
+                      isSelected
+                        ? "border-2 border-primary shadow-[0_0_0_1px_rgba(255,255,255,0.85)]"
+                        : "border-2 border-dashed border-white/90 bg-white/5 shadow-[0_0_0_1px_rgba(15,23,42,0.55)] hover:bg-white/15",
+                      isActive &&
+                        "z-10 border-sky-500 ring-4 ring-sky-400/40"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "absolute -top-6 left-0 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap shadow-xs transition-opacity",
+                        isSelected
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-background/95 text-foreground ring-1 ring-border",
+                        isActive
+                          ? "opacity-100"
+                          : "opacity-90 group-hover:opacity-100"
+                      )}
+                    >
+                      {isSelected ? (
+                        <EyeOff className="size-2.5" />
+                      ) : (
+                        <Eye className="size-2.5" />
+                      )}
+                      <span>Face {index + 1}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {/* Manual draw-box overlay */}
+          {isDrawingMode ? (
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishDrawing}
+              onPointerCancel={() => setDraftBox(null)}
+              className="absolute inset-0 z-20 cursor-crosshair touch-none bg-primary/[0.03]"
+            >
+              {draftRectStyle ? (
+                <div
+                  style={draftRectStyle}
+                  className="pointer-events-none absolute rounded-md border-2 border-sky-500 bg-sky-500/15 shadow-[0_0_0_1px_rgba(255,255,255,0.8)]"
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1 rounded-full border border-border bg-background/95 p-1 shadow-md backdrop-blur-md">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  disabled={zoomMode === "custom" && zoomLevel <= MIN_ZOOM}
+                  onClick={() => zoomOut(effectiveScale)}
+                  aria-label="Zoom out"
+                  className="rounded-full"
+                >
+                  <ZoomOut className="size-3.5" />
+                </Button>
+              }
+            />
+            <TooltipContent>Zoom out</TooltipContent>
+          </Tooltip>
+
+          <button
+            type="button"
+            onClick={fitToScreen}
+            className="min-w-13 rounded-full px-2 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            title="Click to fit image to screen"
+          >
+            {zoomMode === "fit" ? `Fit · ${zoomPercent}%` : `${zoomPercent}%`}
+          </button>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  disabled={zoomMode === "custom" && zoomLevel >= MAX_ZOOM}
+                  onClick={() => zoomIn(effectiveScale)}
+                  aria-label="Zoom in"
+                  className="rounded-full"
+                >
+                  <ZoomIn className="size-3.5" />
+                </Button>
+              }
+            />
+            <TooltipContent>Zoom in</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant={zoomMode === "fit" ? "secondary" : "ghost"}
+                  size="xs"
+                  onClick={fitToScreen}
+                  className="rounded-full"
+                >
+                  <Maximize2 className="size-3" />
+                  <span className="hidden sm:inline">Fit</span>
+                </Button>
+              }
+            />
+            <TooltipContent>Fit to screen</TooltipContent>
+          </Tooltip>
+
+          <div className="mx-1 h-4 w-px bg-border" />
+
+          <div className="flex items-center rounded-full bg-muted p-0.5">
+            {(["before", "after"] as const).map((mode) => {
+              const active =
+                (mode === "before" && showBefore) ||
+                (mode === "after" && !showBefore);
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setShowBefore(mode === "before")}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-xs font-medium capitalize transition-colors",
+                    active
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {mode}
+                </button>
+              );
+            })}
+          </div>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant={showBoundingBoxes ? "secondary" : "ghost"}
+                  size="xs"
+                  onClick={toggleBoundingBoxes}
+                  className="rounded-full"
+                  aria-pressed={showBoundingBoxes}
+                >
+                  <ScanFace className="size-3.5" />
+                  <span className="hidden sm:inline">Boxes</span>
+                </Button>
+              }
+            />
+            <TooltipContent>
+              {showBoundingBoxes ? "Hide face boxes" : "Show face boxes"}
+            </TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant={isDrawingMode ? "default" : "ghost"}
+                  size="xs"
+                  onClick={toggleDrawingMode}
+                  className="rounded-full"
+                  aria-pressed={isDrawingMode}
+                >
+                  <Plus className="size-3.5" />
+                  <span>Add face</span>
+                </Button>
+              }
+            />
+            <TooltipContent>
+              Draw a face box manually if missed
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+    </div>
+  );
+}
