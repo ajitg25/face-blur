@@ -112,7 +112,7 @@ export function EditorHeader({
                 className="rounded-lg p-1 outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-label="Return to Maskit home"
               >
-                <Logo />
+                <Logo size="sm" />
               </button>
             }
           />

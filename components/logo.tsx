@@ -1,26 +1,56 @@
-import { ScanFace } from "lucide-react";
+import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
   className?: string;
   showText?: boolean;
+  size?: "sm" | "md";
 }
 
-export function Logo({ className, showText = true }: LogoProps) {
+export function Logo({
+  className,
+  showText = true,
+  size = "md",
+}: LogoProps) {
+  if (!showText) {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center justify-center rounded-lg",
+          className
+        )}
+      >
+        <Image
+          src="/favicon.png"
+          alt="Maskit"
+          width={32}
+          height={29}
+          priority
+          className="h-7 w-auto object-contain"
+        />
+      </span>
+    );
+  }
+
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 font-heading font-semibold tracking-tight text-foreground",
+        "inline-flex items-center rounded-xl transition-colors dark:bg-white/95 dark:px-2",
         className
       )}
     >
-      <span className="flex size-8 items-center justify-center rounded-[0.65rem] bg-primary text-primary-foreground shadow-sm">
-        <ScanFace className="size-4.5" />
-      </span>
-      {showText ? (
-        <span className="text-lg leading-none">Maskit</span>
-      ) : null}
+      <Image
+        src="/logo.png"
+        alt="Maskit"
+        width={1774}
+        height={887}
+        priority
+        className={cn(
+          "w-auto object-contain",
+          size === "sm" ? "h-10" : "h-12"
+        )}
+      />
     </span>
   );
 }

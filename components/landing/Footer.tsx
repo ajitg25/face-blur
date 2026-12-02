@@ -15,7 +15,7 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-6">
           <a href="#features" className="transition-colors hover:text-foreground">
             Features
           </a>
@@ -27,6 +27,15 @@ export function Footer() {
           </a>
           <a href="#privacy" className="transition-colors hover:text-foreground">
             Privacy
+          </a>
+          <a
+            href="https://x.com/unfiltered_ajit"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+          >
+            <span>Support:</span>
+            <span className="font-medium text-foreground">@unfiltered_ajit</span>
           </a>
         </div>
       </div>

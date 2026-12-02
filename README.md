@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="public/logo.png" alt="Maskit" width="220" />
+</p>
+
 # Maskit
 
 **Mask anything. Share confidently.**
@@ -24,7 +28,7 @@ Maskit is a privacy-first, browser-based image anonymization tool that lets you 
 
 - All image decoding, face detection, canvas rendering, and exports happen locally in browser memory.
 - MediaPipe's WASM runtime (`public/mediapipe/wasm/`) and BlazeFace model (`public/models/blaze_face_short_range.tflite`) are bundled statically in `public/` so no external model or runtime requests are needed.
-- Optional Google Analytics 4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`) and Vercel Web Analytics track only anonymous aggregate page/UI events (`image_loaded`, `effect_changed`, `manual_face_added`, `image_exported`) and never log filenames, URLs, dimensions, or image contents.
+- Optional Google Analytics 4 (`GA_MEASUREMENT_ID`) and Vercel Web Analytics track only anonymous aggregate page/UI events (`image_loaded`, `effect_changed`, `manual_face_added`, `image_exported`) and never log filenames, URLs, dimensions, or image contents.
 - *Note: Face masking reduces identifiability but does not guarantee complete anonymization against secondary visual clues. Always review your preview before sharing sensitive photos.*
 
 ## Tech Stack
@@ -40,9 +44,9 @@ Maskit is a privacy-first, browser-based image anonymization tool that lets you 
 
 ```text
 app/
-  apple-icon.tsx         # Generated 180x180 Apple touch icon
+  apple-icon.png         # Apple touch icon (from favicon.png)
   globals.css            # Tailwind v4 theme tokens (light & dark)
-  icon.svg               # Maskit SVG favicon
+  icon.png               # Maskit PNG favicon
   layout.tsx             # Root layout, metadata, Geist fonts, ThemeProvider, Toaster, Analytics
   opengraph-image.tsx    # Generated 1200x630 Open Graph social image
   page.tsx               # Entry route
@@ -51,7 +55,7 @@ components/
   editor/                # Editor workspace, canvas overlay, sidebar, controls & export
   landing/               # Navbar, Hero, UploadZone, HowItWorks, Features, Privacy, FinalCta, Footer
   ui/                    # shadcn/ui components
-  logo.tsx               # Maskit brand logo mark
+  logo.tsx               # Maskit logo component (renders public/logo.png)
   maskit-app.tsx         # Landing <-> Editor view transition & resource cleanup
   theme-provider.tsx     # next-themes wrapper
   theme-toggle.tsx       # Light/dark switcher
@@ -64,6 +68,8 @@ lib/
   image-processing.ts    # Non-cumulative Canvas Emoji, Blur, Pixelate, and Solid rendering
   image-utils.ts         # Validation, dimension loading, and face thumbnail crops
 public/
+  favicon.png            # Compact squircle icon asset
+  logo.png               # Maskit horizontal brand logo
   mediapipe/wasm/        # Local MediaPipe WASM runtime files
   models/                # blaze_face_short_range.tflite
 store/
@@ -86,7 +92,7 @@ types/
    cp .env.example .env.local
    ```
    ```env
-   NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+   GA_MEASUREMENT_ID=G-XXXXXXXXXX
    ```
 
 3. **Run the development server**:
@@ -102,6 +108,10 @@ types/
 - `npm run start` — Start the production server
 - `npm run lint` — Run ESLint
 - `npx tsc --noEmit` — Run TypeScript type checking
+
+## Contact & Support
+
+Questions, feedback, or support: reach out on X at [@unfiltered_ajit](https://x.com/unfiltered_ajit).
 
 ## License
 
