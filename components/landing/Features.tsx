@@ -26,9 +26,9 @@ const FEATURES = [
   },
   {
     icon: MousePointerClick,
-    title: "Selective blurring",
+    title: "Selective masking",
     description:
-      "Every face is detected and blurred by default. Uncheck anyone you want to keep visible.",
+      "Every face is detected and masked by default. Uncheck anyone you want to keep visible.",
   },
   {
     icon: WandSparkles,
@@ -52,7 +52,7 @@ const FEATURES = [
     icon: UserCheck,
     title: "No accounts required",
     description:
-      "Open the page and start protecting photos right away. No sign-up, no watermarks, nothing to install.",
+      "Open the page and start masking photos right away. No sign-up, no watermarks, nothing to install.",
   },
 ];
 
@@ -68,7 +68,7 @@ export function Features() {
             Privacy-first, by design
           </h2>
           <p className="mt-3 text-pretty text-base text-muted-foreground sm:text-lg">
-            Everything FaceBlur needs to run is already in your browser.
+            Everything Maskit needs to run is already in your browser.
           </p>
         </motion.div>
 

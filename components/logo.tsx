@@ -19,7 +19,7 @@ export function Logo({ className, showText = true }: LogoProps) {
         <ScanFace className="size-4.5" />
       </span>
       {showText ? (
-        <span className="text-lg leading-none">FaceBlur</span>
+        <span className="text-lg leading-none">Maskit</span>
       ) : null}
     </span>
   );

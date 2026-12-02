@@ -24,7 +24,7 @@ export function FinalCta() {
             Ready to protect a photo?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-pretty text-base text-primary-foreground/75 sm:text-lg">
-            Detect and blur faces in seconds. No account, no upload, no cost.
+            Detect and mask faces in seconds. No account, no upload, no cost.
           </p>
           <a
             href="#upload"
@@ -33,7 +33,7 @@ export function FinalCta() {
               "mt-8 h-12 px-6 text-base shadow-sm"
             )}
           >
-            Start blurring — It&apos;s free
+            Start masking — It&apos;s free
           </a>
         </motion.div>
       </div>

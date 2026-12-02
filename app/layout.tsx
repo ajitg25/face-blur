@@ -18,10 +18,44 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://maskit.space";
+const SITE_TITLE = "Maskit — Mask anything. Share confidently.";
+const SITE_DESCRIPTION =
+  "Detect faces automatically. Blur, pixelate, or cover them with emojis. You decide what stays visible. A privacy-first, browser-based image anonymization tool.";
+
 export const metadata: Metadata = {
-  title: "FaceBlur — Blur faces. Protect privacy.",
-  description:
-    "Automatically detect and blur faces in your photos directly in your browser. Choose exactly who stays visible. No uploads. No accounts. Completely private.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: "%s · Maskit",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: "Maskit",
+  keywords: [
+    "Maskit",
+    "maskit.space",
+    "image anonymization",
+    "blur faces",
+    "emoji face cover",
+    "pixelate faces",
+    "privacy photo editor",
+    "on-device face detection",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Maskit",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -25,9 +25,9 @@ const STEPS = [
   },
   {
     icon: Sparkles,
-    title: "Blur",
+    title: "Mask",
     description:
-      "Blur, pixelate or mask each face. Keep the people you want to stay visible.",
+      "Cover with emojis, blur, pixelate, or solid mask each face. Keep the people you want visible.",
   },
   {
     icon: Download,

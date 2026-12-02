@@ -1,20 +1,22 @@
-# FaceBlur
+# Maskit
 
-**Blur faces. Protect privacy.**
+**Mask anything. Share confidently.**
 
-FaceBlur is a privacy-first web application that automatically detects and hides faces in photos directly inside your browser. Every pixel stays on your device—there are no image uploads, no accounts, and no server-side image processing.
+Live at [https://maskit.space/](https://maskit.space/)
+
+Maskit is a privacy-first, browser-based image anonymization tool that lets you automatically detect faces and protect identities using emoji masking, blur, pixelation, and solid covers. Every pixel stays on your device—there are no image uploads, no accounts, and no server-side image processing.
 
 ## Features
 
 - **100% On-Device Face Detection**: Uses MediaPipe Tasks Vision (`FaceDetector` with `blaze_face_short_range.tflite`) running locally via WebAssembly. Multi-scale overlapping tile detection finds both foreground and smaller background faces in group photos.
 - **Manual Face Selection**: Draw bounding boxes manually over any missed face (`Add face`), click boxes on the canvas or thumbnails in the sidebar to toggle individual faces, or use **Select all** / **Deselect all**.
-- **Four Redaction Styles**:
+- **Four Masking Styles**:
   - **Emoji** *(default `😊`)*: Choose from curated face emojis (`😊`, `😀`, `😎`, `😂`, `🤩`, `🥳`, `🙂`, `🤫`, `🫣`, `😶`, `🤖`, `👽`) and adjust coverage size.
   - **Blur**: Smooth, edge-feathered blur with adjustable strength (non-cumulative, redrawn from the unmodified source image).
   - **Pixelate**: Nearest-neighbor pixelation with adjustable block size.
   - **Solid**: Rounded solid color cover with presets and a custom color picker.
 - **Interactive Canvas Workspace**: Aspect-ratio-preserving preview with zoom in/out (`Ctrl`/`⌘ + wheel`), fit-to-screen, **Before / After** comparison toggle, and bounding-box visibility toggle.
-- **Full-Resolution Export**: Download as **PNG** or **JPEG** at the original image dimensions with EXIF metadata stripped via HTML Canvas re-encoding.
+- **Full-Resolution Export**: Download as **PNG** or **JPEG** (`*-maskit.png` / `*-maskit.jpg`) at the original image dimensions with EXIF metadata stripped via HTML Canvas re-encoding.
 - **Light & Dark Mode**: System-aware light/dark theme toggle built with `next-themes`.
 - **Flexible Input**: Drag & drop, file picker, or clipboard paste (`JPG`, `JPEG`, `PNG`, `WebP` up to 25 MB).
 
@@ -22,8 +24,8 @@ FaceBlur is a privacy-first web application that automatically detects and hides
 
 - All image decoding, face detection, canvas rendering, and exports happen locally in browser memory.
 - MediaPipe's WASM runtime (`public/mediapipe/wasm/`) and BlazeFace model (`public/models/blaze_face_short_range.tflite`) are bundled statically in `public/` so no external model or runtime requests are needed.
-- Optional Google Analytics 4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`) tracks only anonymous aggregate UI events (`image_loaded`, `effect_changed`, `manual_face_added`, `image_exported`) and never logs filenames, URLs, dimensions, or image contents.
-- *Note: Face blurring/covering reduces identifiability but does not guarantee complete anonymization against secondary visual clues. Always review your preview before sharing sensitive photos.*
+- Optional Google Analytics 4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`) and Vercel Web Analytics track only anonymous aggregate page/UI events (`image_loaded`, `effect_changed`, `manual_face_added`, `image_exported`) and never log filenames, URLs, dimensions, or image contents.
+- *Note: Face masking reduces identifiability but does not guarantee complete anonymization against secondary visual clues. Always review your preview before sharing sensitive photos.*
 
 ## Tech Stack
 
@@ -38,15 +40,19 @@ FaceBlur is a privacy-first web application that automatically detects and hides
 
 ```text
 app/
+  apple-icon.tsx         # Generated 180x180 Apple touch icon
   globals.css            # Tailwind v4 theme tokens (light & dark)
-  layout.tsx             # Root layout, Geist fonts, ThemeProvider, Toaster, GA4
+  icon.svg               # Maskit SVG favicon
+  layout.tsx             # Root layout, metadata, Geist fonts, ThemeProvider, Toaster, Analytics
+  opengraph-image.tsx    # Generated 1200x630 Open Graph social image
   page.tsx               # Entry route
+  twitter-image.tsx      # Generated Twitter summary large image
 components/
   editor/                # Editor workspace, canvas overlay, sidebar, controls & export
-  landing/               # Navbar, Hero, UploadZone, HowItWorks, Features, Privacy, Footer
+  landing/               # Navbar, Hero, UploadZone, HowItWorks, Features, Privacy, FinalCta, Footer
   ui/                    # shadcn/ui components
-  face-blur-app.tsx      # Landing <-> Editor view transition & resource cleanup
-  logo.tsx               # Brand logo mark
+  logo.tsx               # Maskit brand logo mark
+  maskit-app.tsx         # Landing <-> Editor view transition & resource cleanup
   theme-provider.tsx     # next-themes wrapper
   theme-toggle.tsx       # Light/dark switcher
 hooks/

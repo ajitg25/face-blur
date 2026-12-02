@@ -19,7 +19,7 @@ export function buildExportFilename(
     .replace(/[^a-zA-Z0-9._-]+/g, "-")
     .replace(/^-|-$/g, "");
   const ext = format === "png" ? "png" : "jpg";
-  return `${sanitized || "image"}-faceblur.${ext}`;
+  return `${sanitized || "image"}-maskit.${ext}`;
 }
 
 function canvasToBlob(

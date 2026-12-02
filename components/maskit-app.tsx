@@ -12,7 +12,7 @@ import { useEditorStore } from "@/store/editor-store";
  * Single client shell that switches between the landing page and the editor,
  * and releases MediaPipe WASM resources and object URLs when it unmounts.
  */
-export function FaceBlurApp() {
+export function MaskitApp() {
   const imageUrl = useEditorStore((s) => s.imageUrl);
   const imageElement = useEditorStore((s) => s.imageElement);
   const imageMetadata = useEditorStore((s) => s.imageMetadata);

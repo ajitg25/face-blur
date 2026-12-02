@@ -50,7 +50,7 @@ export function Privacy() {
               Your photos stay on your device
             </h2>
             <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-              FaceBlur is built around a simple rule: your image never leaves
+              Maskit is built around a simple rule: your image never leaves
               your browser. Detection and editing happen locally, so there is no
               server to trust and nothing to leak.
             </p>

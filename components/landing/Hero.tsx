@@ -34,15 +34,15 @@ export function Hero() {
             {...fadeUp(0.05)}
             className="text-balance font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-[4.25rem] md:leading-[1.06]"
           >
-            Blur faces. Protect privacy.
+            Mask anything. Share confidently.
           </motion.h1>
 
           <motion.p
             {...fadeUp(0.1)}
             className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl"
           >
-            Automatically detect and blur faces in your photos. Choose exactly
-            who stays visible. No uploads. No accounts. Completely private.
+            Detect faces automatically. Blur, pixelate, or cover them with
+            emojis. You decide what stays visible.
           </motion.p>
 
           <motion.div
@@ -56,7 +56,7 @@ export function Hero() {
                 "h-12 px-6 text-base shadow-sm"
               )}
             >
-              Start blurring — It&apos;s free
+              Start masking — It&apos;s free
             </a>
             <span className="inline-flex items-center gap-2 text-[15px] text-muted-foreground">
               <Lock className="size-4" />
