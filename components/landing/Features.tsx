@@ -22,37 +22,37 @@ const FEATURES = [
     icon: ShieldCheck,
     title: "On-device detection",
     description:
-      "Face detection runs entirely in your browser. No image data is ever sent to a server.",
+      "Face detection and tracking run entirely in your browser. No photo or video data is ever sent to a server.",
   },
   {
     icon: MousePointerClick,
     title: "Selective masking",
     description:
-      "Every face is detected and masked by default. Uncheck anyone you want to keep visible.",
+      "Every detected face or tracked person is masked by default. Toggle anyone you want to keep visible.",
   },
   {
     icon: WandSparkles,
     title: "Four effects",
     description:
-      "Choose a soft blur, chunky pixelation, a solid cover, or face emojis, and tune the strength or size.",
+      "Choose a soft blur, chunky pixelation, a solid cover, or face emojis, even per individual in videos.",
   },
   {
     icon: ZoomIn,
     title: "Precise control",
     description:
-      "Zoom in, fit to screen and click any face box to toggle it without losing accuracy.",
+      "Zoom into photos or scrub video timelines to adjust boxes and fix uncertain tracking intervals.",
   },
   {
     icon: Layers,
-    title: "Full-resolution exports",
+    title: "Full-quality exports",
     description:
-      "Download PNG or JPEG at the original dimensions. Your source file is never modified.",
+      "Download PNG or JPEG photos, or MP4 and WebM videos locally with original audio preserved.",
   },
   {
     icon: UserCheck,
     title: "No accounts required",
     description:
-      "Open the page and start masking photos right away. No sign-up, no watermarks, nothing to install.",
+      "Open Maskit and start masking photos or videos right away. No sign-up, no watermarks, nothing to install.",
   },
 ];
 
