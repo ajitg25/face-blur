@@ -63,6 +63,8 @@ export function VideoUploadZone({
         setProgress(100);
         if (redirectOnSelect) {
           router.push("/video");
+        } else {
+          setIsBusy(false);
         }
       } catch (err) {
         const message =
@@ -72,9 +74,8 @@ export function VideoUploadZone({
         setError(message);
         setSelectedInfo(null);
         setProgress(0);
-        toast.error(message);
-      } finally {
         setIsBusy(false);
+        toast.error(message);
       }
     },
     [loadVideo, redirectOnSelect, router]

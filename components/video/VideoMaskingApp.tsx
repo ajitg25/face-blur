@@ -12,6 +12,8 @@ import { VideoUploadZone } from "@/components/video/VideoUploadZone";
 import { disposeVideoFaceDetector } from "@/lib/video-face-detection";
 import { useVideoStore } from "@/store/video-store";
 
+let scheduledCleanupTimer: ReturnType<typeof setTimeout> | null = null;
+
 /**
  * Client shell for /video that displays the video upload prompt until a file
  * is loaded, then renders the full video face-masking workspace.
@@ -19,16 +21,25 @@ import { useVideoStore } from "@/store/video-store";
 export function VideoMaskingApp() {
   const videoUrl = useVideoStore((s) => s.videoUrl);
   const metadata = useVideoStore((s) => s.metadata);
-  const clearVideoSession = useVideoStore((s) => s.clearVideoSession);
 
   const isEditorActive = Boolean(videoUrl && metadata);
 
   useEffect(() => {
+    // Cancel pending cleanup when React StrictMode remounts immediately after
+    // navigating from the homepage with an already-loaded video in the store.
+    if (scheduledCleanupTimer) {
+      clearTimeout(scheduledCleanupTimer);
+      scheduledCleanupTimer = null;
+    }
+
     return () => {
-      clearVideoSession();
-      disposeVideoFaceDetector();
+      scheduledCleanupTimer = setTimeout(() => {
+        useVideoStore.getState().clearVideoSession();
+        disposeVideoFaceDetector();
+        scheduledCleanupTimer = null;
+      }, 50);
     };
-  }, [clearVideoSession]);
+  }, []);
 
   return (
     <AnimatePresence mode="wait">

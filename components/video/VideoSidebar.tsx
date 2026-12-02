@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,9 +11,9 @@ import {
   PlusSquare,
   ScanFace,
   ShieldCheck,
-  Sparkles,
   Trash2,
   UserRound,
+  Users,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -35,7 +36,11 @@ import { formatDuration } from "@/lib/video-utils";
 import { cn } from "@/lib/utils";
 import { useVideoStore } from "@/store/video-store";
 import type { BlurEffect } from "@/types/editor";
-import type { TrackedPerson, VideoExportFormat } from "@/types/video";
+import type {
+  PersonMaskConfig,
+  TrackedPerson,
+  VideoExportFormat,
+} from "@/types/video";
 
 function describePersonMask(person: TrackedPerson): string {
   const { effect, emoji, intensity } = person.maskConfig;
@@ -62,7 +67,7 @@ export function VideoSidebar() {
   const selectAllPeople = useVideoStore((s) => s.selectAllPeople);
   const deselectAllPeople = useVideoStore((s) => s.deselectAllPeople);
   const updatePersonMask = useVideoStore((s) => s.updatePersonMask);
-  const applyMaskToAll = useVideoStore((s) => s.applyMaskToAll);
+  const updateAllPeopleMask = useVideoStore((s) => s.updateAllPeopleMask);
   const setManualMode = useVideoStore((s) => s.setManualMode);
   const setCurrentTime = useVideoStore((s) => s.setCurrentTime);
   const setIsPlaying = useVideoStore((s) => s.setIsPlaying);
@@ -73,8 +78,18 @@ export function VideoSidebar() {
   const startExport = useVideoStore((s) => s.startExport);
   const cancelExport = useVideoStore((s) => s.cancelExport);
 
+  const [maskScope, setMaskScope] = useState<"all" | "person">("all");
+
   const activePerson =
     people.find((p) => p.id === activePersonId) ?? people[0] ?? null;
+
+  const applyStylePatch = (patch: Partial<PersonMaskConfig>) => {
+    if (maskScope === "all" || !activePerson) {
+      updateAllPeopleMask(patch);
+    } else {
+      updatePersonMask(activePerson.id, patch);
+    }
+  };
 
   const selectedCount = people.filter((p) => p.selected).length;
   const isDetecting =
@@ -288,46 +303,80 @@ export function VideoSidebar() {
 
       <Separator />
 
-      {/* 2. Per-person Mask Configuration */}
+      {/* 2. Global / Per-person Mask Configuration */}
       <div className="shrink-0 space-y-3.5 p-4">
         {activePerson ? (
           <>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Mask style · {activePerson.label}
+                  Mask style
                 </h3>
               </div>
 
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={() => {
-                  applyMaskToAll(activePerson.maskConfig);
-                  toast.success(
-                    `Applied ${activePerson.label}'s mask style to everyone.`
-                  );
-                }}
-                disabled={people.length <= 1}
-              >
-                <Sparkles className="size-3" />
-                <span>Apply to all</span>
-              </Button>
+              {people.length > 1 ? (
+                <div className="flex shrink-0 items-center rounded-lg border border-border/80 bg-muted/40 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setMaskScope("all")}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors",
+                      maskScope === "all"
+                        ? "bg-background text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <Users className="size-3" />
+                    <span>All people</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMaskScope("person")}
+                    className={cn(
+                      "inline-flex max-w-28 items-center gap-1 truncate rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors",
+                      maskScope === "person"
+                        ? "bg-background text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <UserRound className="size-3 shrink-0" />
+                    <span className="truncate">{activePerson.label}</span>
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[11px] text-muted-foreground">
+                  {activePerson.label}
+                </span>
+              )}
             </div>
 
             <Tabs
               value={activePerson.maskConfig.effect}
               onValueChange={(val) =>
-                updatePersonMask(activePerson.id, {
-                  effect: val as BlurEffect,
-                })
+                applyStylePatch({ effect: val as BlurEffect })
               }
             >
               <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="emoji">Emoji</TabsTrigger>
-                <TabsTrigger value="blur">Blur</TabsTrigger>
-                <TabsTrigger value="pixelate">Pixel</TabsTrigger>
-                <TabsTrigger value="solid">Solid</TabsTrigger>
+                {(
+                  [
+                    { value: "emoji", label: "Emoji" },
+                    { value: "blur", label: "Blur" },
+                    { value: "pixelate", label: "Pixel" },
+                    { value: "solid", label: "Solid" },
+                  ] as const
+                ).map((item) => (
+                  <TabsTrigger
+                    key={item.value}
+                    value={item.value}
+                    onClick={() => {
+                      if (maskScope === "all") {
+                        applyStylePatch({ effect: item.value });
+                      }
+                    }}
+                  >
+                    {item.label}
+                  </TabsTrigger>
+                ))}
               </TabsList>
             </Tabs>
 
@@ -352,7 +401,7 @@ export function VideoSidebar() {
                   onValueChange={(val) => {
                     const next = Array.isArray(val) ? val[0] : val;
                     if (typeof next === "number") {
-                      updatePersonMask(activePerson.id, { intensity: next });
+                      applyStylePatch({ intensity: next });
                     }
                   }}
                 />
@@ -368,11 +417,7 @@ export function VideoSidebar() {
                     <button
                       key={preset.value}
                       type="button"
-                      onClick={() =>
-                        updatePersonMask(activePerson.id, {
-                          emoji: preset.value,
-                        })
-                      }
+                      onClick={() => applyStylePatch({ emoji: preset.value })}
                       title={preset.label}
                       className={cn(
                         "flex h-9 items-center justify-center rounded-lg border text-lg transition-all",
@@ -399,9 +444,7 @@ export function VideoSidebar() {
                       key={preset.value}
                       type="button"
                       onClick={() =>
-                        updatePersonMask(activePerson.id, {
-                          solidColor: preset.value,
-                        })
+                        applyStylePatch({ solidColor: preset.value })
                       }
                       title={preset.label}
                       style={{ backgroundColor: preset.value }}
@@ -420,9 +463,7 @@ export function VideoSidebar() {
                     type="color"
                     value={activePerson.maskConfig.solidColor}
                     onChange={(e) =>
-                      updatePersonMask(activePerson.id, {
-                        solidColor: e.target.value,
-                      })
+                      applyStylePatch({ solidColor: e.target.value })
                     }
                     className="absolute inset-0 cursor-pointer opacity-0"
                     aria-label="Custom solid mask color"

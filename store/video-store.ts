@@ -80,6 +80,7 @@ export interface VideoActions {
     personId: string,
     patch: Partial<PersonMaskConfig>
   ) => void;
+  updateAllPeopleMask: (patch: Partial<PersonMaskConfig>) => void;
   applyMaskToAll: (config: PersonMaskConfig) => void;
 
   addManualObservation: (
@@ -346,6 +347,18 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
           ? { ...p, maskConfig: { ...p.maskConfig, ...patch } }
           : p
       ),
+    }));
+    if (patch.effect) {
+      trackEvent("video_effect_changed", { effect: patch.effect });
+    }
+  },
+
+  updateAllPeopleMask: (patch) => {
+    set((s) => ({
+      people: s.people.map((p) => ({
+        ...p,
+        maskConfig: { ...p.maskConfig, ...patch },
+      })),
     }));
     if (patch.effect) {
       trackEvent("video_effect_changed", { effect: patch.effect });
