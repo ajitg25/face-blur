@@ -27,7 +27,7 @@ export function Hero() {
             className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-xs"
           >
             <ShieldCheck className="size-4 text-primary" />
-            100% on-device — your photos never leave your browser
+            100% on-device. Your photos never leave your browser.
           </motion.p>
 
           <motion.h1
@@ -56,7 +56,7 @@ export function Hero() {
                 "h-12 px-6 text-base shadow-sm"
               )}
             >
-              Start masking — It&apos;s free
+              Start masking · It&apos;s free
             </a>
             <span className="inline-flex items-center gap-2 text-[15px] text-muted-foreground">
               <Lock className="size-4" />

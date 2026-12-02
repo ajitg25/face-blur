@@ -144,7 +144,7 @@ export function UploadZone() {
               ? selectedFileInfo
                 ? `${selectedFileInfo.name} (${formatFileSize(selectedFileInfo.size)})`
                 : "Decoding dimensions in your browser"
-              : "or click to browse — JPG, JPEG, PNG, or WebP"}
+              : "or click to browse (JPG, JPEG, PNG, or WebP)"}
           </p>
         </div>
 

@@ -8,7 +8,7 @@
 
 Live at [https://maskit.space/](https://maskit.space/)
 
-Maskit is a privacy-first, browser-based image anonymization tool that lets you automatically detect faces and protect identities using emoji masking, blur, pixelation, and solid covers. Every pixel stays on your device—there are no image uploads, no accounts, and no server-side image processing.
+Maskit is a privacy-first, browser-based image anonymization tool that lets you automatically detect faces and protect identities using emoji masking, blur, pixelation, and solid covers. Every pixel stays on your device, with no image uploads, no accounts, and no server-side image processing.
 
 ## Features
 
@@ -103,11 +103,11 @@ types/
 
 ## Scripts
 
-- `npm run dev` — Start the Next.js development server
-- `npm run build` — Build the production bundle
-- `npm run start` — Start the production server
-- `npm run lint` — Run ESLint
-- `npx tsc --noEmit` — Run TypeScript type checking
+- `npm run dev`: Start the Next.js development server
+- `npm run build`: Build the production bundle
+- `npm run start`: Start the production server
+- `npm run lint`: Run ESLint
+- `npx tsc --noEmit`: Run TypeScript type checking
 
 ## Contact & Support
 

@@ -75,7 +75,7 @@ export function useImageUpload(): UseImageUploadReturn {
             toast.info("No faces detected in this image.");
           } else {
             toast.success(
-              `Detected ${faces.length} ${faces.length === 1 ? "face" : "faces"} — all selected for blurring.`
+              `Detected ${faces.length} ${faces.length === 1 ? "face" : "faces"}. All selected for masking.`
             );
           }
         } catch (detectionErr) {

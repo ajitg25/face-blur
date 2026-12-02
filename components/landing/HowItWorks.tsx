@@ -65,14 +65,9 @@ export function HowItWorks() {
               }}
               className="relative rounded-xl border border-border bg-card p-6 shadow-xs"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                  <step.icon className="size-4.5" />
-                </span>
-                <span className="font-mono text-xs font-medium text-muted-foreground">
-                  0{index + 1}
-                </span>
-              </div>
+              <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <step.icon className="size-4.5" />
+              </span>
               <h3 className="mt-5 font-heading text-lg font-medium text-foreground">
                 {step.title}
               </h3>

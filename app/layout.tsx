@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_URL = "https://maskit.space";
-const SITE_TITLE = "Maskit — Mask anything. Share confidently.";
+const SITE_TITLE = "Maskit | Mask anything. Share confidently.";
 const SITE_DESCRIPTION =
   "Detect faces automatically. Blur, pixelate, or cover them with emojis. You decide what stays visible. A privacy-first, browser-based image anonymization tool.";
 

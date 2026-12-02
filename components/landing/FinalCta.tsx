@@ -33,7 +33,7 @@ export function FinalCta() {
               "mt-8 h-12 px-6 text-base shadow-sm"
             )}
           >
-            Start masking — It&apos;s free
+            Start masking · It&apos;s free
           </a>
         </motion.div>
       </div>
