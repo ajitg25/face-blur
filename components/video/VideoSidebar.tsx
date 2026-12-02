@@ -55,6 +55,7 @@ export function VideoSidebar() {
   const people = useVideoStore((s) => s.people);
   const activePersonId = useVideoStore((s) => s.activePersonId);
   const detectionStatus = useVideoStore((s) => s.detectionStatus);
+  const minFaceConfidence = useVideoStore((s) => s.minFaceConfidence);
   const currentTime = useVideoStore((s) => s.currentTime);
   const manualMode = useVideoStore((s) => s.manualMode);
   const exportStatus = useVideoStore((s) => s.exportStatus);
@@ -66,6 +67,7 @@ export function VideoSidebar() {
   const togglePerson = useVideoStore((s) => s.togglePerson);
   const selectAllPeople = useVideoStore((s) => s.selectAllPeople);
   const deselectAllPeople = useVideoStore((s) => s.deselectAllPeople);
+  const setMinFaceConfidence = useVideoStore((s) => s.setMinFaceConfidence);
   const updatePersonMask = useVideoStore((s) => s.updatePersonMask);
   const updateAllPeopleMask = useVideoStore((s) => s.updateAllPeopleMask);
   const setManualMode = useVideoStore((s) => s.setManualMode);
@@ -162,6 +164,60 @@ export function VideoSidebar() {
               <PlusSquare className="size-3" />
               <span>Add</span>
             </Button>
+          </div>
+        </div>
+
+        {/* Instant false-positive sensitivity filter */}
+        <div className="mt-3 space-y-2 rounded-xl border border-border/70 bg-muted/25 p-2.5">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="font-medium text-foreground">
+              Detection filter
+            </span>
+            <span className="font-mono text-muted-foreground">
+              {Math.round(minFaceConfidence * 100)}% min confidence
+            </span>
+          </div>
+
+          <Slider
+            min={45}
+            max={88}
+            step={1}
+            disabled={isDetecting}
+            value={[Math.round(minFaceConfidence * 100)]}
+            onValueChange={(val) => {
+              const next = Array.isArray(val) ? val[0] : val;
+              if (typeof next === "number") {
+                setMinFaceConfidence(next / 100);
+              }
+            }}
+          />
+
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                { label: "Sensitive", value: 0.48 },
+                { label: "Balanced", value: 0.62 },
+                { label: "Strict", value: 0.75 },
+              ] as const
+            ).map((preset) => {
+              const active = Math.abs(minFaceConfidence - preset.value) < 0.02;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  disabled={isDetecting}
+                  onClick={() => setMinFaceConfidence(preset.value)}
+                  className={cn(
+                    "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors",
+                    active
+                      ? "border-primary/50 bg-primary/10 text-primary"
+                      : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 

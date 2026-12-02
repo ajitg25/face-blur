@@ -8,8 +8,8 @@ import {
 import { createCanvasFaceThumbnail } from "@/lib/video-utils";
 import type { FaceBox } from "@/types/face";
 
-const MAX_TILE_INPUT_PX = 512;
-const MIN_VIDEO_DETECTION_CONFIDENCE = 0.4;
+const MAX_VIDEO_INPUT_PX = 720;
+const MIN_VIDEO_DETECTION_CONFIDENCE = 0.42;
 const MIN_VIDEO_SUPPRESSION_THRESHOLD = 0.3;
 
 let videoDetectorPromise: Promise<MediaPipeFaceDetector> | null = null;
@@ -224,26 +224,10 @@ interface TileRect {
 }
 
 function getDetectionTiles(width: number, height: number): TileRect[] {
-  const tiles: TileRect[] = [{ sx: 0, sy: 0, sw: width, sh: height }];
-  const maxSide = Math.max(width, height);
-  if (maxSide >= 720) {
-    const overlap = 0.28;
-    const tileW = Math.min(width, Math.round(width / (2 - overlap)));
-    const tileH = Math.min(height, Math.round(height / (2 - overlap)));
-    const strideX = width - tileW;
-    const strideY = height - tileH;
-    for (let r = 0; r < 2; r++) {
-      for (let c = 0; c < 2; c++) {
-        tiles.push({
-          sx: Math.max(0, Math.round(c * strideX)),
-          sy: Math.max(0, Math.round(r * strideY)),
-          sw: tileW,
-          sh: tileH,
-        });
-      }
-    }
-  }
-  return tiles;
+  // MediaPipe VIDEO mode relies on sequential temporal state across whole frames;
+  // splitting frames into separate cropped tiles corrupts temporal tracking and
+  // amplifies false positives on clothing/microphones.
+  return [{ sx: 0, sy: 0, sw: width, sh: height }];
 }
 
 function detectFacesOnFrameCanvas(
@@ -263,7 +247,8 @@ function detectFacesOnFrameCanvas(
 
   for (const tile of tiles) {
     const tileMax = Math.max(tile.sw, tile.sh);
-    const scale = tileMax > MAX_TILE_INPUT_PX ? MAX_TILE_INPUT_PX / tileMax : 1;
+    const scale =
+      tileMax > MAX_VIDEO_INPUT_PX ? MAX_VIDEO_INPUT_PX / tileMax : 1;
     const cw = Math.max(1, Math.round(tile.sw * scale));
     const ch = Math.max(1, Math.round(tile.sh * scale));
 

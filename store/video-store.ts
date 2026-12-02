@@ -13,9 +13,13 @@ import {
   startVideoExport,
   type VideoExportController,
 } from "@/lib/video-export";
-import { detectFacesInVideo } from "@/lib/video-face-detection";
+import {
+  detectFacesInVideo,
+  type SampledFrameDetections,
+} from "@/lib/video-face-detection";
 import {
   buildTrackingIntervals,
+  DEFAULT_MIN_FACE_CONFIDENCE,
   trackVideoFaces,
 } from "@/lib/video-tracking";
 import { loadVideoFromFile } from "@/lib/video-utils";
@@ -43,6 +47,7 @@ export interface VideoState {
   detectionStatus: VideoDetectionStatus;
   detectionProgress: number;
   detectionError: string | null;
+  minFaceConfidence: number;
 
   currentTime: number;
   isPlaying: boolean;
@@ -75,6 +80,7 @@ export interface VideoActions {
   togglePerson: (personId: string) => void;
   selectAllPeople: () => void;
   deselectAllPeople: () => void;
+  setMinFaceConfidence: (confidence: number) => void;
 
   updatePersonMask: (
     personId: string,
@@ -114,6 +120,7 @@ const initialState: VideoState = {
   detectionStatus: "idle",
   detectionProgress: 0,
   detectionError: null,
+  minFaceConfidence: DEFAULT_MIN_FACE_CONFIDENCE,
 
   currentTime: 0,
   isPlaying: false,
@@ -130,6 +137,7 @@ const initialState: VideoState = {
 
 let activeDetectionAbort: AbortController | null = null;
 let activeExportController: VideoExportController | null = null;
+let activeRawFrames: SampledFrameDetections[] = [];
 
 function summarizePerson(
   person: TrackedPerson,
@@ -193,11 +201,14 @@ async function runVideoDetectionPipeline(
     });
 
     if (controller.signal.aborted || get().videoUrl !== videoUrl) return;
+    activeRawFrames = sampled;
 
     set({ detectionStatus: "tracking", detectionProgress: 0.97 });
     await new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-    const tracked = trackVideoFaces(sampled);
+    const tracked = trackVideoFaces(sampled, {
+      minConfidence: get().minFaceConfidence,
+    });
     if (controller.signal.aborted || get().videoUrl !== videoUrl) return;
 
     set({
@@ -262,6 +273,7 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
     if (prevUrl && prevUrl !== loaded.url) {
       URL.revokeObjectURL(prevUrl);
     }
+    activeRawFrames = [];
 
     set({
       file,
@@ -339,6 +351,39 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
     set((s) => ({
       people: s.people.map((p) => ({ ...p, selected: false })),
     })),
+
+  setMinFaceConfidence: (confidence) => {
+    const clamped = Math.round(Math.min(0.9, Math.max(0.45, confidence)) * 100) / 100;
+    const { people, activePersonId } = get();
+    if (activeRawFrames.length === 0) {
+      set({ minFaceConfidence: clamped });
+      return;
+    }
+
+    const baseMask =
+      people.find((p) => p.id === activePersonId)?.maskConfig ??
+      people[0]?.maskConfig;
+    const retracked = trackVideoFaces(activeRawFrames, {
+      minConfidence: clamped,
+    }).map((person) =>
+      baseMask ? { ...person, maskConfig: { ...baseMask } } : person
+    );
+
+    const manualPeople = people.filter((p) => p.status === "manual");
+    const merged = [...retracked, ...manualPeople].map((p, idx) => ({
+      ...p,
+      label: `Person ${idx + 1}`,
+    }));
+
+    set({
+      minFaceConfidence: clamped,
+      people: merged,
+      activePersonId:
+        merged.find((p) => p.id === activePersonId)?.id ??
+        merged[0]?.id ??
+        null,
+    });
+  },
 
   updatePersonMask: (personId, patch) => {
     set((s) => ({
@@ -586,6 +631,7 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
   clearVideoSession: () => {
     activeDetectionAbort?.abort();
     activeDetectionAbort = null;
+    activeRawFrames = [];
     if (activeExportController) {
       void activeExportController.cancel();
       activeExportController = null;

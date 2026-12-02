@@ -15,6 +15,8 @@ import type {
   TrackingInterval,
 } from "@/types/video";
 
+export const DEFAULT_MIN_FACE_CONFIDENCE = 0.62;
+
 const MAX_SHORT_OCCLUSION_GAP_S = 0.85;
 const MAX_ACTIVE_TRACK_GAP_S = 1.25;
 const MAX_REENTRY_GAP_S = 15.0;
@@ -159,19 +161,28 @@ export function buildTrackingIntervals(
   return { intervals, uncertainIntervals };
 }
 
+export interface TrackVideoFacesOptions {
+  minConfidence?: number;
+}
+
 /**
  * Track individuals across sampled video frames using motion prediction,
  * IoU + center-distance gating, appearance similarity for path-crossing/re-entry,
  * and gap bridging for short occlusions.
  */
 export function trackVideoFaces(
-  frames: SampledFrameDetections[]
+  frames: SampledFrameDetections[],
+  options?: TrackVideoFacesOptions
 ): TrackedPerson[] {
+  const minConfidence = options?.minConfidence ?? DEFAULT_MIN_FACE_CONFIDENCE;
   const tracks: InternalTrack[] = [];
   let nextTempId = 1;
 
   for (let frameIdx = 0; frameIdx < frames.length; frameIdx++) {
-    const { timestamp, detections } = frames[frameIdx];
+    const { timestamp, detections: rawDetections } = frames[frameIdx];
+    const detections = rawDetections.filter(
+      (d) => d.confidence >= minConfidence
+    );
     if (detections.length === 0) continue;
 
     interface MatchPair {
@@ -372,10 +383,17 @@ export function trackVideoFaces(
     }
   }
 
-  // Filter out isolated 1-frame very-low-confidence blips (< 0.50).
-  const validTracks = tracks.filter(
-    (t) => t.observations.length >= 2 || t.bestConfidence >= 0.5
-  );
+  // Filter out isolated 1-frame low/mid-confidence false-positive blips.
+  const singleFrameGate = Math.min(0.92, minConfidence + 0.14);
+  const validTracks = tracks.filter((t) => {
+    if (t.observations.length >= 2) {
+      const avgConf =
+        t.observations.reduce((sum, o) => sum + o.confidence, 0) /
+        t.observations.length;
+      return avgConf >= minConfidence;
+    }
+    return t.bestConfidence >= singleFrameGate;
+  });
 
   // Sort tracks by first appearance, then left-to-right.
   validTracks.sort((a, b) => {
