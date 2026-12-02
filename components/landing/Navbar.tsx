@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
@@ -32,25 +30,10 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
-          <Link
-            href="/video"
-            className="rounded-lg px-3.5 py-2 text-base font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            Video Masking
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
-          <Link
-            href="/video"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "h-9.5 px-3.5 text-[14px] md:hidden"
-            )}
-          >
-            Video
-          </Link>
           <a
             href="#upload"
             className={cn(
