@@ -6,7 +6,8 @@
 
 **Mask anything. Share confidently.**
 
-Live at [https://maskit.space/](https://maskit.space/)
+- Live site: [https://www.maskit.space](https://www.maskit.space)
+- Vercel deployment: [https://face-blur-neon.vercel.app](https://face-blur-neon.vercel.app)
 
 Maskit is a privacy-first, browser-based image anonymization tool that lets you automatically detect faces and protect identities using emoji masking, blur, pixelation, and solid covers. Every pixel stays on your device, with no image uploads, no accounts, and no server-side image processing.
 
@@ -55,7 +56,7 @@ components/
   editor/                # Editor workspace, canvas overlay, sidebar, controls & export
   landing/               # Navbar, Hero, UploadZone, HowItWorks, Features, Privacy, FinalCta, Footer
   ui/                    # shadcn/ui components
-  logo.tsx               # Maskit logo component (renders public/logo.png)
+  logo.tsx               # Maskit logo component (renders light/dark logos)
   maskit-app.tsx         # Landing <-> Editor view transition & resource cleanup
   theme-provider.tsx     # next-themes wrapper
   theme-toggle.tsx       # Light/dark switcher
@@ -69,7 +70,8 @@ lib/
   image-utils.ts         # Validation, dimension loading, and face thumbnail crops
 public/
   favicon.png            # Compact squircle icon asset
-  logo.png               # Maskit horizontal brand logo
+  logo.png               # Maskit light-mode brand logo
+  logo-dark.png          # Maskit dark-mode brand logo
   mediapipe/wasm/        # Local MediaPipe WASM runtime files
   models/                # blaze_face_short_range.tflite
 store/

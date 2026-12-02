@@ -33,22 +33,27 @@ export function Logo({
     );
   }
 
+  const heightClass = size === "sm" ? "h-11" : "h-14";
+
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-xl transition-colors dark:bg-white/95 dark:px-2",
-        className
-      )}
-    >
+    <span className={cn("inline-flex items-center", className)}>
       <Image
         src="/logo.png"
         alt="Maskit"
         width={1774}
         height={887}
         priority
+        className={cn("block w-auto object-contain dark:hidden", heightClass)}
+      />
+      <Image
+        src="/logo-dark.png"
+        alt="Maskit"
+        width={1774}
+        height={887}
+        priority
         className={cn(
-          "w-auto object-contain",
-          size === "sm" ? "h-10" : "h-12"
+          "hidden w-auto object-contain mix-blend-lighten dark:block",
+          heightClass
         )}
       />
     </span>
