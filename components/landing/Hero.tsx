@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { motion, type MotionProps } from "motion/react";
 import { Film, Image as ImageIcon, Lock, ShieldCheck } from "lucide-react";
 
@@ -8,6 +7,7 @@ import { UploadZone } from "@/components/landing/UploadZone";
 import { VideoUploadZone } from "@/components/video/VideoUploadZone";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useVideoStore } from "@/store/video-store";
 
 const fadeUp = (delay = 0): MotionProps => ({
   initial: { opacity: 0, y: 14 },
@@ -16,7 +16,8 @@ const fadeUp = (delay = 0): MotionProps => ({
 });
 
 export function Hero() {
-  const [mode, setMode] = useState<"image" | "video">("image");
+  const mode = useVideoStore((s) => s.homeMode);
+  const setMode = useVideoStore((s) => s.setHomeMode);
 
   return (
     <section id="top" className="relative overflow-hidden">

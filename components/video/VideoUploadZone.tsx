@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Film, LoaderCircle, TriangleAlert } from "lucide-react";
@@ -27,7 +27,9 @@ export function VideoUploadZone({
 }: VideoUploadZoneProps) {
   const router = useRouter();
   const loadVideo = useVideoStore((s) => s.loadVideo);
+  const videoUrl = useVideoStore((s) => s.videoUrl);
   const inputRef = useRef<HTMLInputElement>(null);
+  const loadingFileRef = useRef(false);
 
   const [isDragging, setIsDragging] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
@@ -37,6 +39,16 @@ export function VideoUploadZone({
     size: number;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Reset upload indicator whenever the video session is cleared (e.g., returning
+  // to `/` from `/video` when Next.js router cache restores this component).
+  useEffect(() => {
+    if (!videoUrl && !loadingFileRef.current && isBusy) {
+      setIsBusy(false);
+      setProgress(0);
+      setSelectedInfo(null);
+    }
+  }, [isBusy, videoUrl]);
 
   const openPicker = useCallback(() => {
     if (!isBusy) inputRef.current?.click();
@@ -54,19 +66,27 @@ export function VideoUploadZone({
         return;
       }
 
+      loadingFileRef.current = true;
       setSelectedInfo({ name: file.name, size: file.size });
       setIsBusy(true);
       setProgress(40);
 
       try {
         await loadVideo(file);
+        loadingFileRef.current = false;
         setProgress(100);
         if (redirectOnSelect) {
           router.push("/video");
+          setTimeout(() => {
+            setIsBusy(false);
+            setProgress(0);
+            setSelectedInfo(null);
+          }, 300);
         } else {
           setIsBusy(false);
         }
       } catch (err) {
+        loadingFileRef.current = false;
         const message =
           err instanceof Error
             ? err.message

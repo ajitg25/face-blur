@@ -60,6 +60,8 @@ export interface VideoState {
   exportProgress: number;
   exportFormat: VideoExportFormat;
   exportError: string | null;
+
+  homeMode: "image" | "video";
 }
 
 export interface VideoActions {
@@ -105,6 +107,7 @@ export interface VideoActions {
 
   resetVideoSettings: () => void;
   clearVideoSession: () => void;
+  setHomeMode: (mode: "image" | "video") => void;
 }
 
 export type VideoStore = VideoState & VideoActions;
@@ -133,6 +136,8 @@ const initialState: VideoState = {
   exportProgress: 0,
   exportFormat: "mp4",
   exportError: null,
+
+  homeMode: "image",
 };
 
 let activeDetectionAbort: AbortController | null = null;
@@ -640,6 +645,8 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
     if (prevUrl) {
       URL.revokeObjectURL(prevUrl);
     }
-    set({ ...initialState });
+    set({ ...initialState, homeMode: get().homeMode });
   },
+
+  setHomeMode: (homeMode) => set({ homeMode }),
 }));

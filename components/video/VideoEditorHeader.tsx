@@ -46,7 +46,7 @@ export function VideoEditorHeader({
   const loadVideo = useVideoStore((s) => s.loadVideo);
   const startExport = useVideoStore((s) => s.startExport);
   const resetVideoSettings = useVideoStore((s) => s.resetVideoSettings);
-  const clearVideoSession = useVideoStore((s) => s.clearVideoSession);
+  const setHomeMode = useVideoStore((s) => s.setHomeMode);
 
   const isBusy =
     detectionStatus === "extracting" ||
@@ -88,7 +88,6 @@ export function VideoEditorHeader({
             render={
               <Link
                 href="/"
-                onClick={clearVideoSession}
                 className="rounded-lg p-1 outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-label="Return to Maskit home"
               >
@@ -101,7 +100,7 @@ export function VideoEditorHeader({
 
         <Link
           href="/"
-          onClick={clearVideoSession}
+          onClick={() => setHomeMode("image")}
           className="hidden rounded-md border border-border/80 bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
         >
           Image Mode
