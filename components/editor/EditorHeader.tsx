@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -131,6 +132,8 @@ export function EditorHeader({
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2">
+        <ThemeToggle />
+
         <Tooltip>
           <TooltipTrigger
             render={

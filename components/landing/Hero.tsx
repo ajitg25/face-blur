@@ -24,22 +24,22 @@ export function Hero() {
         <div className="mx-auto max-w-3xl text-center">
           <motion.p
             {...fadeUp(0)}
-            className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs"
+            className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-xs"
           >
-            <ShieldCheck className="size-3.5 text-primary" />
+            <ShieldCheck className="size-4 text-primary" />
             100% on-device — your photos never leave your browser
           </motion.p>
 
           <motion.h1
             {...fadeUp(0.05)}
-            className="text-balance font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-[3.5rem] md:leading-[1.05]"
+            className="text-balance font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-[4.25rem] md:leading-[1.06]"
           >
             Blur faces. Protect privacy.
           </motion.h1>
 
           <motion.p
             {...fadeUp(0.1)}
-            className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg"
+            className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl"
           >
             Automatically detect and blur faces in your photos. Choose exactly
             who stays visible. No uploads. No accounts. Completely private.
@@ -53,13 +53,13 @@ export function Hero() {
               href="#upload"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "h-11 px-5 text-sm shadow-sm"
+                "h-12 px-6 text-base shadow-sm"
               )}
             >
               Start blurring — It&apos;s free
             </a>
-            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-              <Lock className="size-3.5" />
+            <span className="inline-flex items-center gap-2 text-[15px] text-muted-foreground">
+              <Lock className="size-4" />
               Your images never leave your device.
             </span>
           </motion.div>

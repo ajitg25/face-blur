@@ -25,9 +25,9 @@ const POINTS = [
   },
   {
     icon: UserCheck,
-    title: "No accounts, no tracking",
+    title: "No accounts, no photo logging",
     description:
-      "We don't ask you to sign in, and we don't run analytics on your photos.",
+      "We don't ask you to sign in, and your photos, filenames, and faces are never tracked or stored.",
   },
   {
     icon: WifiOff,
@@ -43,18 +43,18 @@ export function Privacy() {
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <motion.div {...reveal}>
-            <p className="text-xs font-medium tracking-wide text-primary uppercase">
+            <p className="text-sm font-medium tracking-wide text-primary uppercase">
               Privacy
             </p>
-            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Your photos stay on your device
             </h2>
-            <p className="mt-4 text-pretty leading-7 text-muted-foreground">
+            <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
               FaceBlur is built around a simple rule: your image never leaves
               your browser. Detection and editing happen locally, so there is no
               server to trust and nothing to leak.
             </p>
-            <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-border bg-card px-3.5 py-3 text-sm text-muted-foreground">
+            <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-border bg-card px-4 py-3.5 text-[15px] text-muted-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" />
               <p className="leading-6">
                 Blurring reduces how easily a face can be recognized, but it is
@@ -79,10 +79,10 @@ export function Privacy() {
                 <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                   <point.icon className="size-4.5" />
                 </span>
-                <h3 className="mt-4 font-heading text-sm font-medium text-foreground">
+                <h3 className="mt-4 font-heading text-base font-medium text-foreground">
                   {point.title}
                 </h3>
-                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                <p className="mt-1.5 text-[15px] leading-6 text-muted-foreground">
                   {point.description}
                 </p>
               </motion.div>

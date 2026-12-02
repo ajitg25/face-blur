@@ -15,11 +15,11 @@ export function Logo({ className, showText = true }: LogoProps) {
         className
       )}
     >
-      <span className="flex size-7 items-center justify-center rounded-[0.6rem] bg-primary text-primary-foreground shadow-sm">
-        <ScanFace className="size-4" />
+      <span className="flex size-8 items-center justify-center rounded-[0.65rem] bg-primary text-primary-foreground shadow-sm">
+        <ScanFace className="size-4.5" />
       </span>
       {showText ? (
-        <span className="text-[0.95rem] leading-none">FaceBlur</span>
+        <span className="text-lg leading-none">FaceBlur</span>
       ) : null}
     </span>
   );

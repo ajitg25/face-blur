@@ -50,9 +50,9 @@ const FEATURES = [
   },
   {
     icon: UserCheck,
-    title: "No accounts, no tracking",
+    title: "No accounts required",
     description:
-      "Open the page and start blurring. No sign-up, no cookies, nothing to install.",
+      "Open the page and start protecting photos right away. No sign-up, no watermarks, nothing to install.",
   },
 ];
 
@@ -64,10 +64,10 @@ export function Features() {
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Privacy-first, by design
           </h2>
-          <p className="mt-3 text-pretty text-muted-foreground">
+          <p className="mt-3 text-pretty text-base text-muted-foreground sm:text-lg">
             Everything FaceBlur needs to run is already in your browser.
           </p>
         </motion.div>
@@ -87,10 +87,10 @@ export function Features() {
               <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary shadow-xs">
                 <feature.icon className="size-4.5" />
               </span>
-              <h3 className="mt-5 font-heading text-base font-medium text-foreground">
+              <h3 className="mt-5 font-heading text-lg font-medium text-foreground">
                 {feature.title}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
                 {feature.description}
               </p>
             </motion.div>

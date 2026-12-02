@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { create } from "zustand";
 
+import { trackEvent } from "@/lib/analytics";
 import { detectFacesInImage } from "@/lib/face-detection";
 import { exportProcessedImage } from "@/lib/image-export";
 import { createFaceThumbnail, loadImageFromFile } from "@/lib/image-utils";
@@ -221,6 +222,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       detectionStatus: "ready",
       detectionError: null,
     });
+    trackEvent("image_loaded", { face_count: faces.length });
   },
 
   toggleFace: (faceId) =>
@@ -275,7 +277,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       };
     }),
 
-  addManualFace: (box) =>
+  addManualFace: (box) => {
     set((state) => {
       const id = `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const thumbnail = state.imageElement
@@ -298,7 +300,9 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         activeFaceId: id,
         isDrawingMode: false,
       };
-    }),
+    });
+    trackEvent("manual_face_added");
+  },
 
   removeFace: (faceId) =>
     set((state) => {
@@ -318,7 +322,10 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       blurIntensity: Math.min(100, Math.max(5, Math.round(intensity))),
     }),
 
-  setEffectType: (effect) => set({ effectType: effect }),
+  setEffectType: (effect) => {
+    set({ effectType: effect });
+    trackEvent("effect_changed", { effect });
+  },
 
   setSolidColor: (color) => set({ solidColor: color }),
 

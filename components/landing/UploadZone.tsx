@@ -136,10 +136,10 @@ export function UploadZone() {
         </span>
 
         <div className="space-y-1.5">
-          <p className="font-heading text-base font-medium text-foreground">
+          <p className="font-heading text-lg font-medium text-foreground">
             {isProcessingFile ? "Reading image locally…" : "Drop your photo here"}
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[15px] text-muted-foreground">
             {isProcessingFile
               ? selectedFileInfo
                 ? `${selectedFileInfo.name} (${formatFileSize(selectedFileInfo.size)})`
@@ -153,7 +153,7 @@ export function UploadZone() {
             <Progress value={uploadProgress} />
           </div>
         ) : imageMetadata ? (
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm text-muted-foreground">
             <ImageIcon className="size-3.5 text-primary" />
             <span className="max-w-44 truncate font-medium text-foreground">
               {imageMetadata.name}
@@ -164,7 +164,7 @@ export function UploadZone() {
             </span>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground/80">
+          <p className="text-sm text-muted-foreground/85">
             Up to {formatFileSize(MAX_IMAGE_FILE_SIZE_BYTES)} · paste from clipboard or
             drag &amp; drop
           </p>

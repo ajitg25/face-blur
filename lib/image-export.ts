@@ -1,3 +1,4 @@
+import { trackEvent } from "@/lib/analytics";
 import {
   renderFullResolutionCanvas,
   type ProcessImageOptions,
@@ -70,6 +71,12 @@ export async function exportProcessedImage(
   } finally {
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }
+
+  trackEvent("image_exported", {
+    format,
+    effect: options.effect,
+    faces_hidden: options.faces.length,
+  });
 
   return {
     filename,

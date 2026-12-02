@@ -45,10 +45,10 @@ export function HowItWorks() {
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <motion.div {...reveal} className="mx-auto max-w-2xl text-center">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             How it works
           </h2>
-          <p className="mt-3 text-pretty text-muted-foreground">
+          <p className="mt-3 text-pretty text-base text-muted-foreground sm:text-lg">
             Four steps, a few seconds, and nothing ever leaves your browser.
           </p>
         </motion.div>
@@ -73,10 +73,10 @@ export function HowItWorks() {
                   0{index + 1}
                 </span>
               </div>
-              <h3 className="mt-5 font-heading text-base font-medium text-foreground">
+              <h3 className="mt-5 font-heading text-lg font-medium text-foreground">
                 {step.title}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
                 {step.description}
               </p>
             </motion.div>

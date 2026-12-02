@@ -44,7 +44,7 @@ export function FaceThumbnail({
       className={cn(
         "group flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2.5 text-left transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         isSelected
-          ? "border-primary/40 bg-primary/[0.03] shadow-2xs"
+          ? "border-primary/40 bg-primary/[0.03] dark:bg-primary/[0.08] shadow-2xs"
           : "border-border bg-background hover:border-foreground/20 hover:bg-muted/40",
         isActive && "border-sky-500 ring-2 ring-sky-400/30"
       )}
