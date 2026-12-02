@@ -70,12 +70,13 @@ export function useImageUpload(): UseImageUploadReturn {
           }
 
           setDetectedFaces(faces);
+          const visibleCount = useEditorStore.getState().detectedFaces.length;
 
-          if (faces.length === 0) {
+          if (visibleCount === 0) {
             toast.info("No faces detected in this image.");
           } else {
             toast.success(
-              `Detected ${faces.length} ${faces.length === 1 ? "face" : "faces"}. All selected for masking.`
+              `Detected ${visibleCount} ${visibleCount === 1 ? "face" : "faces"}. All selected for masking.`
             );
           }
         } catch (detectionErr) {
