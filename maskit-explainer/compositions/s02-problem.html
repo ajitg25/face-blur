@@ -271,18 +271,18 @@
   <script>
     const tl = gsap.timeline({ paused: true });
 
-    tl.fromTo("#s02-card-1", { scale: 0.94, y: 14, opacity: 0.85 }, { scale: 1, y: 0, opacity: 1, duration: 0.35, ease: "power4.out" }, 0);
-    tl.fromTo("#s02-headline", { opacity: 0.4, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.05);
+    tl.fromTo("#s02-card-1", { scale: 0.94, y: 14, opacity: 0.85 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: "power4.out" }, 0);
+    tl.fromTo("#s02-headline", { opacity: 0.4, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power4.out" }, 0.04);
 
     // Tap Share at 0.65s
-    tl.fromTo("#s02-share-cta", { scale: 1 }, { scale: 0.9, duration: 0.1, ease: "power2.in" }, 0.62);
-    tl.to("#s02-share-cta", { scale: 1, duration: 0.2, ease: "back.out(1.7)" }, 0.72);
-    tl.fromTo("#s02-tap-ring", { opacity: 0.95, scale: 0.35 }, { opacity: 0, scale: 2.0, duration: 0.65, ease: "power2.out" }, 0.65);
+    tl.fromTo("#s02-share-cta", { scale: 1 }, { scale: 0.9, duration: 0.08, ease: "power2.in" }, 0.496);
+    tl.to("#s02-share-cta", { scale: 1, duration: 0.16, ease: "back.out(1.7)" }, 0.576);
+    tl.fromTo("#s02-tap-ring", { opacity: 0.95, scale: 0.35 }, { opacity: 0, scale: 2.0, duration: 0.52, ease: "power2.out" }, 0.52);
 
     // 3D sideways cascade
-    tl.to("#s02-card-1", { x: 24, scale: 0.95, duration: 0.65, ease: "power3.out" }, 1.25);
-    tl.fromTo("#s02-card-2", { opacity: 0, x: 0, y: 0, scale: 0.88, rotationY: 0 }, { opacity: 0.82, x: -34, y: -28, scale: 0.9, rotationY: 12, duration: 0.7, ease: "power3.out" }, 1.35);
-    tl.fromTo("#s02-card-3", { opacity: 0, x: 0, y: 0, scale: 0.82, rotationY: 0 }, { opacity: 0.6, x: 76, y: -52, scale: 0.84, rotationY: -14, duration: 0.75, ease: "power3.out" }, 1.45);
+    tl.to("#s02-card-1", { x: 24, scale: 0.95, duration: 0.52, ease: "power3.out" }, 1);
+    tl.fromTo("#s02-card-2", { opacity: 0, x: 0, y: 0, scale: 0.88, rotationY: 0 }, { opacity: 0.82, x: -34, y: -28, scale: 0.9, rotationY: 12, duration: 0.56, ease: "power3.out" }, 1.08);
+    tl.fromTo("#s02-card-3", { opacity: 0, x: 0, y: 0, scale: 0.82, rotationY: 0 }, { opacity: 0.6, x: 76, y: -52, scale: 0.84, rotationY: -14, duration: 0.6, ease: "power3.out" }, 1.16);
 
     const counterObj = { val: 1 };
     const counterEl = document.getElementById("s02-counter");
@@ -290,21 +290,21 @@
       counterObj,
       {
         val: 24800,
-        duration: 2.2,
+        duration: 1.76,
         ease: "power2.out",
         onUpdate: () => {
           const n = Math.round(counterObj.val);
           counterEl.textContent = n >= 1000 ? (n / 1000).toFixed(1) + "K shares" : n + " shares";
         },
       },
-      1.3,
+      1.04,
     );
 
-    tl.fromTo("#s02-r1", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.38, ease: "back.out(1.5)" }, 3.15);
-    tl.fromTo("#s02-r2", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.38, ease: "back.out(1.5)" }, 4.20);
-    tl.fromTo("#s02-r3", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.42, ease: "back.out(1.7)" }, 5.55);
+    tl.fromTo("#s02-r1", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.304, ease: "back.out(1.5)" }, 2.52);
+    tl.fromTo("#s02-r2", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.304, ease: "back.out(1.5)" }, 3.36);
+    tl.fromTo("#s02-r3", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.336, ease: "back.out(1.7)" }, 4.44);
 
-    tl.to(["#s02-left-stage", "#s02-right-stage"], { opacity: 0.15, scale: 0.9, duration: 0.28, ease: "power3.in" }, 8.70);
+    tl.to(["#s02-left-stage", "#s02-right-stage"], { opacity: 0.15, scale: 0.9, duration: 0.224, ease: "power3.in" }, 6.96);
 
     window.__timelines = window.__timelines || {};
     window.__timelines["s02"] = tl;

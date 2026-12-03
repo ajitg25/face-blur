@@ -327,21 +327,21 @@
       proxy,
       {
         t: 6.5,
-        duration: 6.5,
+        duration: 5.2,
         ease: "none",
         onUpdate: () => render3D(proxy.t),
       },
       0,
     );
 
-    tl.fromTo("#s03-t1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.75);
-    tl.fromTo("#s03-t2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 1.85);
+    tl.fromTo("#s03-t1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power4.out" }, 0.6);
+    tl.fromTo("#s03-t2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power4.out" }, 1.48);
 
     // Horizontal Maskit lockup sweeps in right of the 3D squircle on "Meet Maskit."
-    tl.fromTo("#s03-wordmark", { opacity: 0, x: 40, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.45, ease: "power4.out" }, 3.25);
-    tl.fromTo("#s03-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 3.60);
+    tl.fromTo("#s03-wordmark", { opacity: 0, x: 40, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.36, ease: "power4.out" }, 2.6);
+    tl.fromTo("#s03-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.28, ease: "power4.out" }, 2.88);
 
-    tl.to(["#s03-tagline-wrap", "#s03-wordmark-wrap"], { opacity: 0.15, duration: 0.24, ease: "power3.in" }, 6.22);
+    tl.to(["#s03-tagline-wrap", "#s03-wordmark-wrap"], { opacity: 0.15, duration: 0.192, ease: "power3.in" }, 4.976);
 
     window.__timelines = window.__timelines || {};
     window.__timelines["s03"] = tl;

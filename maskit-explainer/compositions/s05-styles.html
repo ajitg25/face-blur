@@ -397,10 +397,10 @@
     const tl = gsap.timeline({ paused: true });
     const proxy = { t: 0 };
 
-    tl.fromTo("#s05-left", { opacity: 0.5, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power4.out" }, 0);
-    tl.fromTo("#s05-stage-card", { opacity: 0.75, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power4.out" }, 0);
-    tl.to(proxy, { t: 10.5, duration: 10.5, ease: "none", onUpdate: () => renderFrame(proxy.t) }, 0);
-    tl.to(["#s05-left", "#s05-stage-card"], { opacity: 0.2, scale: 0.94, duration: 0.24, ease: "power3.in" }, 10.25);
+    tl.fromTo("#s05-left", { opacity: 0.5, x: -24 }, { opacity: 1, x: 0, duration: 0.28, ease: "power4.out" }, 0);
+    tl.fromTo("#s05-stage-card", { opacity: 0.75, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, 0);
+    tl.to(proxy, { t: 10.5, duration: 8.4, ease: "none", onUpdate: () => renderFrame(proxy.t) }, 0);
+    tl.to(["#s05-left", "#s05-stage-card"], { opacity: 0.2, scale: 0.94, duration: 0.192, ease: "power3.in" }, 8.2);
 
     window.__timelines = window.__timelines || {};
     window.__timelines["s05"] = tl;
