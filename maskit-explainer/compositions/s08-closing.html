@@ -1,0 +1,179 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 46%, #1e1650 0%, #060916 70%, #03050d 100%);
+      font-family: "Inter", sans-serif;
+    }
+
+    #s08-ring {
+      position: absolute;
+      top: 150px;
+      left: 690px;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      border: 2px solid rgba(124, 58, 237, 0.3);
+      opacity: 0;
+      z-index: 4;
+    }
+
+    #s08-preline {
+      position: absolute;
+      top: 150px;
+      left: 192px;
+      width: 1536px;
+      text-align: center;
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #cbd5e1;
+      margin: 0;
+      opacity: 0;
+      z-index: 15;
+    }
+
+    #s08-lockup {
+      position: absolute;
+      top: 268px;
+      left: 192px;
+      width: 1536px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 0;
+      z-index: 18;
+    }
+
+    #s08-icon-wrap {
+      width: 148px;
+      height: 148px;
+      border-radius: 34px;
+      overflow: hidden;
+      border: 2px solid rgba(124, 58, 237, 0.6);
+      box-shadow: 0 24px 60px rgba(124, 58, 237, 0.45);
+      background: #0d122d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #s08-icon {
+      width: 176px;
+      height: 176px;
+      object-fit: cover;
+    }
+
+    #s08-wordmark {
+      font-size: 136px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .s08-i-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .s08-i-dot {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      border-radius: 50%;
+      background: #7c3aed;
+    }
+
+    #s08-tagline {
+      position: absolute;
+      top: 472px;
+      left: 192px;
+      width: 1536px;
+      text-align: center;
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin: 0;
+      opacity: 0;
+      z-index: 18;
+    }
+
+    .s08-purple { color: #a78bfa; }
+
+    #s08-cta {
+      position: absolute;
+      top: 598px;
+      left: 690px;
+      width: 540px;
+      height: 112px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+      border: 2px solid rgba(221, 214, 254, 0.6);
+      box-shadow: 0 24px 64px rgba(124, 58, 237, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      opacity: 0;
+      z-index: 20;
+    }
+
+    #s08-sub {
+      position: absolute;
+      top: 746px;
+      left: 192px;
+      width: 1536px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 600;
+      color: #93c5fd;
+      opacity: 0;
+      z-index: 18;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-ring" data-layout-ignore></div>
+
+    <p id="s08-preline">Protect privacy before you share.</p>
+
+    <div id="s08-lockup">
+      <div id="s08-icon-wrap"><img id="s08-icon" src="assets/favicon.png" alt="Maskit icon" /></div>
+      <div id="s08-wordmark">Mask<span class="s08-i-wrap">ı<span class="s08-i-dot"></span></span>t</div>
+    </div>
+
+    <h1 id="s08-tagline"><span class="s08-purple">Maskit</span> before you post.</h1>
+
+    <div id="s08-cta">maskit.space</div>
+    <div id="s08-sub">Free · Private · In Your Browser</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s08-preline", { opacity: 0.4, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0);
+    tl.fromTo("#s08-ring", { opacity: 0.2, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" }, 0.1);
+
+    tl.fromTo("#s08-lockup", { opacity: 0, scale: 0.88, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.48, ease: "power4.out" }, 2.2);
+    tl.fromTo("#s08-tagline", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power4.out" }, 2.75);
+    tl.fromTo("#s08-cta", { opacity: 0, scale: 0.88, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" }, 3.45);
+    tl.fromTo("#s08-sub", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 3.85);
+
+    tl.to({}, { duration: 7.0 }, 0);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "w0",
+    "text": "Your",
+    "start": 0.299,
+    "end": 0.469
+  },
+  {
+    "id": "w1",
+    "text": "memories.",
+    "start": 0.597,
+    "end": 1.173
+  },
+  {
+    "id": "w2",
+    "text": "Their",
+    "start": 1.536,
+    "end": 1.664
+  },
+  {
+    "id": "w3",
+    "text": "privacy.",
+    "start": 1.749,
+    "end": 2.411
+  },
+  {
+    "id": "w4",
+    "text": "Meet",
+    "start": 2.773,
+    "end": 2.9867
+  },
+  {
+    "id": "w5",
+    "text": "Maskit.",
+    "start": 3.029,
+    "end": 3.512
+  }
+]

@@ -1,0 +1,312 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #19163a 0%, #070a19 72%, #050711 100%);
+      font-family: "Inter", sans-serif;
+    }
+
+    /* Left Zone: Social Post Cascade */
+    #s02-left-stage {
+      position: absolute;
+      top: 105px;
+      left: 160px;
+      width: 820px;
+      height: 750px;
+      perspective: 1400px;
+      z-index: 10;
+    }
+
+    .s02-feed-card {
+      position: absolute;
+      top: 56px;
+      left: 36px;
+      width: 720px;
+      height: 610px;
+      border-radius: 28px;
+      background: #0f172a;
+      border: 2px solid rgba(148, 163, 184, 0.26);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+    }
+
+    .s02-card-head {
+      height: 74px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 32px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .s02-card-photo {
+      height: 430px;
+      background: linear-gradient(180deg, #27205c 0%, #172042 65%, #0f172a 100%);
+      overflow: hidden;
+    }
+
+    .s02-card-foot {
+      height: 106px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s02-share-btn {
+      padding: 14px 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #ffffff;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .s02-views {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    #s02-tap-ring {
+      position: absolute;
+      right: 112px;
+      bottom: 92px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid #a78bfa;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Right Zone: Headline + 3 Risk Callouts */
+    #s02-right-stage {
+      position: absolute;
+      top: 110px;
+      left: 1040px;
+      width: 720px;
+      height: 740px;
+      z-index: 20;
+    }
+
+    #s02-headline {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+      margin: 0 0 36px 0;
+    }
+
+    .s02-danger { color: #fb7185; }
+
+    #s02-exposure-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .s02-risk-card {
+      height: 170px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #f43f5e;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.58);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      opacity: 0;
+    }
+
+    .s02-avatar {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 3px solid #fb7185;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .s02-risk-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .s02-risk-label {
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .s02-risk-sub {
+      font-size: 28px;
+      font-weight: 600;
+      color: #fda4af;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-left-stage">
+      <div id="s02-card-3" class="s02-feed-card" style="opacity: 0" data-layout-ignore>
+        <div class="s02-card-head"><span>@social_feed</span><span>Global</span></div>
+        <div class="s02-card-photo"></div>
+        <div class="s02-card-foot"><span class="s02-views">48.2K views</span><span class="s02-share-btn">Reposted</span></div>
+      </div>
+      <div id="s02-card-2" class="s02-feed-card" style="opacity: 0" data-layout-ignore>
+        <div class="s02-card-head"><span>@city_stories</span><span>Public</span></div>
+        <div class="s02-card-photo"></div>
+        <div class="s02-card-foot"><span class="s02-views">12.6K views</span><span class="s02-share-btn">Shared</span></div>
+      </div>
+
+      <div id="s02-card-1" class="s02-feed-card">
+        <div class="s02-card-head"><span>@weekend_trip</span><span>Public Post</span></div>
+        <div class="s02-card-photo">
+          <svg viewBox="0 0 720 430" width="720" height="430" xmlns="http://www.w3.org/2000/svg">
+            <rect width="720" height="295" fill="#231c54" />
+            <rect y="275" width="720" height="155" fill="#0f172a" />
+            <g fill="#12183a">
+              <rect x="28" y="75" width="94" height="205" rx="6" />
+              <rect x="148" y="42" width="110" height="238" rx="6" />
+              <rect x="288" y="88" width="102" height="192" rx="6" />
+              <rect x="424" y="54" width="118" height="226" rx="6" />
+              <rect x="578" y="78" width="108" height="202" rx="6" />
+            </g>
+            <!-- 3 Exposed Faces with alert rings -->
+            <g transform="translate(215, 202)">
+              <circle cx="0" cy="0" r="28" fill="#f1c29b" />
+              <circle cx="0" cy="0" r="38" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="7 5" />
+            </g>
+            <g transform="translate(362, 188)">
+              <circle cx="0" cy="0" r="27" fill="#d99a74" />
+              <circle cx="0" cy="0" r="37" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="7 5" />
+            </g>
+            <g transform="translate(505, 206)">
+              <circle cx="0" cy="0" r="26" fill="#f5d0b5" />
+              <circle cx="0" cy="0" r="36" fill="none" stroke="#f43f5e" stroke-width="4" stroke-dasharray="7 5" />
+            </g>
+            <!-- Foreground duo -->
+            <circle cx="122" cy="350" r="52" fill="#f3c6a5" />
+            <circle cx="600" cy="356" r="50" fill="#d99a74" />
+          </svg>
+        </div>
+        <div class="s02-card-foot">
+          <span id="s02-counter" class="s02-views">1 share</span>
+          <span id="s02-share-cta" class="s02-share-btn">Share</span>
+        </div>
+      </div>
+
+      <div id="s02-tap-ring" data-layout-ignore></div>
+    </div>
+
+    <div id="s02-right-stage">
+      <h1 id="s02-headline">Shared in one tap.<br /><span class="s02-danger">Exposed forever.</span></h1>
+
+      <div id="s02-exposure-col">
+        <div id="s02-r1" class="s02-risk-card">
+          <div class="s02-avatar">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <rect width="100" height="100" fill="#1e293b" />
+              <path d="M20 100 C20 66 80 66 80 100 Z" fill="#334155" />
+              <circle cx="50" cy="44" r="22" fill="#f1c29b" />
+              <path d="M28 40 C28 16 72 16 72 40 Z" fill="#0f172a" />
+              <circle cx="42" cy="44" r="3" fill="#0f172a" />
+              <circle cx="58" cy="44" r="3" fill="#0f172a" />
+            </svg>
+          </div>
+          <div class="s02-risk-info">
+            <span class="s02-risk-label">Strangers</span>
+            <span class="s02-risk-sub">Caught in the background</span>
+          </div>
+        </div>
+
+        <div id="s02-r2" class="s02-risk-card">
+          <div class="s02-avatar">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <rect width="100" height="100" fill="#1e293b" />
+              <path d="M20 100 C20 66 80 66 80 100 Z" fill="#5b21b6" />
+              <circle cx="50" cy="44" r="22" fill="#d99a74" />
+              <path d="M25 42 C25 14 75 14 75 42 L68 62 L60 40 L40 40 L32 62 Z" fill="#271b16" />
+              <circle cx="42" cy="44" r="3" fill="#0f172a" />
+              <circle cx="58" cy="44" r="3" fill="#0f172a" />
+            </svg>
+          </div>
+          <div class="s02-risk-info">
+            <span class="s02-risk-label">Passersby</span>
+            <span class="s02-risk-sub">Shared without permission</span>
+          </div>
+        </div>
+
+        <div id="s02-r3" class="s02-risk-card">
+          <div class="s02-avatar">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <rect width="100" height="100" fill="#1e293b" />
+              <path d="M24 100 C24 72 76 72 76 100 Z" fill="#2563eb" />
+              <circle cx="50" cy="47" r="20" fill="#f5d0b5" />
+              <path d="M30 42 C32 22 68 22 70 42 Z" fill="#78350f" />
+              <circle cx="43" cy="47" r="2.8" fill="#0f172a" />
+              <circle cx="57" cy="47" r="2.8" fill="#0f172a" />
+              <path d="M45 56 Q50 60 55 56" stroke="#9a5b3c" stroke-width="2.5" fill="none" />
+            </svg>
+          </div>
+          <div class="s02-risk-info">
+            <span class="s02-risk-label">Children</span>
+            <span class="s02-risk-sub">Unintended public exposure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s02-card-1", { scale: 0.94, y: 14, opacity: 0.85 }, { scale: 1, y: 0, opacity: 1, duration: 0.35, ease: "power4.out" }, 0);
+    tl.fromTo("#s02-headline", { opacity: 0.4, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.05);
+
+    // Tap Share at 0.65s
+    tl.fromTo("#s02-share-cta", { scale: 1 }, { scale: 0.9, duration: 0.1, ease: "power2.in" }, 0.62);
+    tl.to("#s02-share-cta", { scale: 1, duration: 0.2, ease: "back.out(1.7)" }, 0.72);
+    tl.fromTo("#s02-tap-ring", { opacity: 0.95, scale: 0.35 }, { opacity: 0, scale: 2.0, duration: 0.65, ease: "power2.out" }, 0.65);
+
+    // 3D sideways cascade
+    tl.to("#s02-card-1", { x: 24, scale: 0.95, duration: 0.65, ease: "power3.out" }, 1.25);
+    tl.fromTo("#s02-card-2", { opacity: 0, x: 0, y: 0, scale: 0.88, rotationY: 0 }, { opacity: 0.82, x: -34, y: -28, scale: 0.9, rotationY: 12, duration: 0.7, ease: "power3.out" }, 1.35);
+    tl.fromTo("#s02-card-3", { opacity: 0, x: 0, y: 0, scale: 0.82, rotationY: 0 }, { opacity: 0.6, x: 76, y: -52, scale: 0.84, rotationY: -14, duration: 0.75, ease: "power3.out" }, 1.45);
+
+    const counterObj = { val: 1 };
+    const counterEl = document.getElementById("s02-counter");
+    tl.to(
+      counterObj,
+      {
+        val: 24800,
+        duration: 2.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          const n = Math.round(counterObj.val);
+          counterEl.textContent = n >= 1000 ? (n / 1000).toFixed(1) + "K shares" : n + " shares";
+        },
+      },
+      1.3,
+    );
+
+    tl.fromTo("#s02-r1", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.38, ease: "back.out(1.5)" }, 3.15);
+    tl.fromTo("#s02-r2", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.38, ease: "back.out(1.5)" }, 4.20);
+    tl.fromTo("#s02-r3", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.42, ease: "back.out(1.7)" }, 5.55);
+
+    tl.to(["#s02-left-stage", "#s02-right-stage"], { opacity: 0.15, scale: 0.9, duration: 0.28, ease: "power3.in" }, 8.70);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

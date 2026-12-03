@@ -1,0 +1,105 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      font-family: "Inter", sans-serif;
+    }
+
+    #cap-stage {
+      position: absolute;
+      left: 160px;
+      top: 904px;
+      width: 1600px;
+      height: 92px;
+      overflow: visible;
+    }
+
+    .cap-group {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      overflow: visible;
+    }
+
+    .cap-pill {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 14px;
+      max-width: 1520px;
+      padding: 14px 32px;
+      border-radius: 20px;
+      background: rgba(6, 9, 22, 0.88);
+      border: 1.5px solid rgba(124, 58, 237, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+      overflow: visible;
+    }
+
+    .cap-word {
+      display: inline-block;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-stage"></div>
+  </div>
+
+  <script>
+    const GROUPS = [{"start":1.449,"end":3.379,"words":[{"text":"Every","start":1.449,"end":1.662},{"text":"photo","start":1.833,"end":2.046},{"text":"tells","start":2.217,"end":2.387},{"text":"a","start":2.473,"end":2.515},{"text":"story.","start":2.558,"end":3.219}]},{"start":3.667,"end":4.521,"words":[{"text":"But","start":3.667,"end":3.795},{"text":"does","start":3.838,"end":3.881},{"text":"everyone","start":3.966,"end":4.179},{"text":"in","start":4.307,"end":4.478}]},{"start":4.521,"end":5.589,"words":[{"text":"it","start":4.521,"end":4.563},{"text":"want","start":4.606,"end":4.777},{"text":"to","start":4.819,"end":4.905},{"text":"be","start":4.947,"end":5.033},{"text":"seen?","start":5.033,"end":5.429}]},{"start":8.249,"end":8.878,"words":[{"text":"One","start":8.249,"end":8.462},{"text":"tap","start":8.505,"end":8.718}]},{"start":9.017,"end":10.393,"words":[{"text":"shares","start":9.017,"end":9.23},{"text":"it","start":9.315,"end":9.401},{"text":"everywhere.","start":9.443,"end":10.233}]},{"start":10.51,"end":11.694,"words":[{"text":"Putting","start":10.51,"end":10.723},{"text":"strangers,","start":10.809,"end":11.534}]},{"start":11.747,"end":12.718,"words":[{"text":"passersby,","start":11.747,"end":12.558}]},{"start":12.771,"end":14.233,"words":[{"text":"and","start":12.771,"end":13.027},{"text":"even","start":13.07,"end":13.155},{"text":"children","start":13.283,"end":13.497},{"text":"online,","start":13.667,"end":14.073}]},{"start":14.35,"end":15.326,"words":[{"text":"without","start":14.35,"end":14.435},{"text":"anyone","start":14.563,"end":14.734},{"text":"asking.","start":14.862,"end":15.166}]},{"start":17.449,"end":18.483,"words":[{"text":"Your","start":17.449,"end":17.619},{"text":"memories.","start":17.747,"end":18.323}]},{"start":18.686,"end":19.721,"words":[{"text":"Their","start":18.686,"end":18.814},{"text":"privacy.","start":18.899,"end":19.561}]},{"start":19.923,"end":20.822,"words":[{"text":"Meet","start":19.923,"end":20.137},{"text":"Maskit.","start":20.179,"end":20.662}]},{"start":23.749,"end":24.943,"words":[{"text":"Drop","start":23.749,"end":23.962},{"text":"any","start":24.047,"end":24.218},{"text":"photo","start":24.346,"end":24.559},{"text":"onto","start":24.687,"end":24.858}]},{"start":24.943,"end":25.957,"words":[{"text":"the","start":24.943,"end":25.029},{"text":"canvas.","start":25.071,"end":25.797}]},{"start":26.223,"end":27.674,"words":[{"text":"Maskit","start":26.223,"end":26.607},{"text":"automatically","start":26.65,"end":27.119},{"text":"detects","start":27.247,"end":27.589}]},{"start":27.674,"end":28.645,"words":[{"text":"every","start":27.674,"end":27.93},{"text":"face,","start":28.058,"end":28.485}]},{"start":28.698,"end":29.797,"words":[{"text":"selects","start":28.698,"end":28.997},{"text":"who","start":29.082,"end":29.167},{"text":"to","start":29.21,"end":29.253},{"text":"protect,","start":29.295,"end":29.637}]},{"start":29.893,"end":31.383,"words":[{"text":"and","start":29.893,"end":29.978},{"text":"shields","start":30.021,"end":30.362},{"text":"them","start":30.447,"end":30.575},{"text":"in","start":30.618,"end":30.703},{"text":"seconds.","start":30.703,"end":31.223}]},{"start":33.156,"end":34.052,"words":[{"text":"Choose","start":33.156,"end":33.412},{"text":"the","start":33.497,"end":33.583},{"text":"style","start":33.625,"end":33.839},{"text":"that","start":33.924,"end":34.009}]},{"start":34.052,"end":35.023,"words":[{"text":"fits","start":34.052,"end":34.223},{"text":"the","start":34.308,"end":34.436},{"text":"moment:","start":34.479,"end":34.863}]},{"start":35.161,"end":36.687,"words":[{"text":"smooth","start":35.161,"end":35.545},{"text":"Gaussian","start":35.631,"end":35.972},{"text":"blur,","start":36.057,"end":36.527}]},{"start":36.783,"end":38.201,"words":[{"text":"crisp","start":36.783,"end":37.124},{"text":"pixelation,","start":37.252,"end":38.041}]},{"start":38.361,"end":39.801,"words":[{"text":"playful","start":38.361,"end":38.745},{"text":"emoji","start":38.788,"end":39.129},{"text":"masking,","start":39.172,"end":39.641}]},{"start":39.812,"end":41.855,"words":[{"text":"or","start":39.812,"end":40.068},{"text":"clean","start":40.111,"end":40.409},{"text":"solid","start":40.58,"end":40.836},{"text":"colour","start":41.007,"end":41.22},{"text":"covers.","start":41.263,"end":41.695}]},{"start":43.699,"end":44.467,"words":[{"text":"Best","start":43.699,"end":43.869},{"text":"of","start":43.955,"end":43.997},{"text":"all,","start":44.04,"end":44.317}]},{"start":44.467,"end":45.267,"words":[{"text":"every","start":44.467,"end":44.765},{"text":"image","start":44.936,"end":45.107}]},{"start":45.363,"end":47.208,"words":[{"text":"stays","start":45.363,"end":45.533},{"text":"right","start":45.619,"end":45.875},{"text":"inside","start":45.96,"end":46.088},{"text":"your","start":46.301,"end":46.387},{"text":"browser.","start":46.429,"end":47.048}]},{"start":47.325,"end":48.904,"words":[{"text":"All","start":47.325,"end":47.453},{"text":"processing","start":47.539,"end":47.923},{"text":"runs","start":48.093,"end":48.349},{"text":"locally","start":48.435,"end":48.776}]},{"start":48.904,"end":49.768,"words":[{"text":"on","start":48.904,"end":48.989},{"text":"your","start":49.032,"end":49.117},{"text":"device,","start":49.16,"end":49.608}]},{"start":49.8,"end":51.507,"words":[{"text":"never","start":49.8,"end":50.056},{"text":"uploaded","start":50.184,"end":50.568},{"text":"to","start":50.611,"end":50.739},{"text":"a","start":50.781,"end":50.824},{"text":"backend.","start":50.867,"end":51.347}]},{"start":53.241,"end":54.724,"words":[{"text":"Perfect","start":53.241,"end":53.54},{"text":"for","start":53.583,"end":53.711},{"text":"travel","start":53.753,"end":53.967},{"text":"memories,","start":54.052,"end":54.564}]},{"start":54.82,"end":56.068,"words":[{"text":"family","start":54.82,"end":55.033},{"text":"snapshots,","start":55.204,"end":55.908}]},{"start":56.143,"end":57.625,"words":[{"text":"candid","start":56.143,"end":56.484},{"text":"street","start":56.527,"end":56.74},{"text":"photography,","start":56.783,"end":57.465}]},{"start":57.679,"end":58.543,"words":[{"text":"live","start":57.679,"end":57.892},{"text":"events,","start":57.977,"end":58.383}]},{"start":58.575,"end":59.986,"words":[{"text":"and","start":58.575,"end":58.703},{"text":"everyday","start":58.745,"end":59.172},{"text":"social","start":59.215,"end":59.428},{"text":"media.","start":59.599,"end":59.826}]},{"start":61.741,"end":63.757,"words":[{"text":"Protect","start":61.741,"end":61.997},{"text":"privacy","start":62.125,"end":62.467},{"text":"before","start":62.68,"end":62.765},{"text":"you","start":62.979,"end":63.021},{"text":"share.","start":63.064,"end":63.597}]},{"start":63.917,"end":65.502,"words":[{"text":"Maskit","start":63.917,"end":64.429},{"text":"before","start":64.557,"end":64.685},{"text":"you","start":64.856,"end":64.941},{"text":"post.","start":64.941,"end":65.342}]}];
+    const stage = document.getElementById("cap-stage");
+    const tl = gsap.timeline({ paused: true });
+
+    GROUPS.forEach((g, gi) => {
+      const wrap = document.createElement("div");
+      wrap.className = "cap-group";
+      wrap.id = "cg-" + gi;
+
+      const pill = document.createElement("div");
+      pill.className = "cap-pill";
+
+      const wordEls = g.words.map((w, wi) => {
+        const span = document.createElement("span");
+        span.className = "cap-word";
+        span.id = "cg-" + gi + "-w" + wi;
+        span.textContent = w.text;
+        pill.appendChild(span);
+        return { el: span, start: w.start, end: w.end };
+      });
+
+      wrap.appendChild(pill);
+      stage.appendChild(wrap);
+
+      tl.set(wrap, { visibility: "visible", opacity: 0 }, g.start);
+      tl.to(wrap, { opacity: 1, duration: 0.1, ease: "power2.out" }, g.start);
+
+      wordEls.forEach((w) => {
+        tl.to(w.el, { color: "#ffffff", duration: 0.08, ease: "power2.out" }, w.start);
+        tl.to(w.el, { color: "#c4b5fd", duration: 0.12, ease: "power2.inOut" }, w.end);
+      });
+
+      const exitAt = Math.max(g.start + 0.08, g.end - 0.12);
+      tl.to(wrap, { opacity: 0, duration: 0.12, ease: "power2.in" }, exitAt);
+      tl.set(wrap, { opacity: 0, visibility: "hidden" }, g.end);
+    });
+
+    tl.to({}, { duration: 68 }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

@@ -1,0 +1,408 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #171645 0%, #060916 74%, #040610 100%);
+      font-family: "Inter", sans-serif;
+    }
+
+    #s05-left {
+      position: absolute;
+      top: 110px;
+      left: 160px;
+      width: 470px;
+      height: 750px;
+      z-index: 20;
+    }
+
+    #s05-headline {
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: #f8fafc;
+      margin: 0 0 36px 0;
+    }
+
+    .s05-purple { color: #a78bfa; }
+
+    #s05-modes {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .s05-pill {
+      height: 122px;
+      padding: 0 28px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .s05-pill-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .s05-pill-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    #s05-stage-card {
+      position: absolute;
+      top: 105px;
+      left: 675px;
+      width: 1085px;
+      height: 755px;
+      border-radius: 30px;
+      background: #0f172a;
+      border: 2px solid rgba(124, 58, 237, 0.45);
+      box-shadow: 0 36px 96px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    #s05-canvas {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      width: 1041px;
+      height: 616px;
+      border-radius: 22px;
+      display: block;
+    }
+
+    #s05-footer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 98px;
+      padding: 0 34px;
+      background: rgba(6, 9, 22, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #s05-active-name {
+      font-size: 36px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    #s05-active-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: #a78bfa;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-left">
+      <h1 id="s05-headline">Four ways to <span class="s05-purple">protect.</span></h1>
+      <div id="s05-modes">
+        <div id="s05-m0" class="s05-pill">
+          <span class="s05-pill-title">Gaussian Blur</span>
+          <span class="s05-pill-sub">Optical veil</span>
+        </div>
+        <div id="s05-m1" class="s05-pill">
+          <span class="s05-pill-title">Pixelation</span>
+          <span class="s05-pill-sub">24px mosaic</span>
+        </div>
+        <div id="s05-m2" class="s05-pill">
+          <span class="s05-pill-title">Emoji Masking</span>
+          <span class="s05-pill-sub">Playful cover</span>
+        </div>
+        <div id="s05-m3" class="s05-pill">
+          <span class="s05-pill-title">Solid Colour</span>
+          <span class="s05-pill-sub">Clean shield</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="s05-stage-card">
+      <canvas id="s05-canvas" width="1041" height="616"></canvas>
+      <div id="s05-footer-bar">
+        <span id="s05-active-name">Gaussian Blur</span>
+        <span id="s05-active-meta">Smooth optical veil</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("s05-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1041;
+    const H = 616;
+
+    const baseCanvas = document.createElement("canvas");
+    baseCanvas.width = W;
+    baseCanvas.height = H;
+    const bctx = baseCanvas.getContext("2d");
+
+    function drawBaseScene(c) {
+      const sky = c.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#1e1b4b");
+      sky.addColorStop(0.65, "#312e81");
+      sky.addColorStop(1, "#0f172a");
+      c.fillStyle = sky;
+      c.fillRect(0, 0, W, H);
+
+      const lights = [
+        { x: 140, y: 120, r: 52, col: "rgba(245, 158, 11, 0.45)" },
+        { x: 880, y: 150, r: 64, col: "rgba(124, 58, 237, 0.44)" },
+        { x: 250, y: 280, r: 34, col: "rgba(59, 130, 246, 0.42)" },
+        { x: 780, y: 310, r: 42, col: "rgba(251, 191, 36, 0.36)" },
+      ];
+      lights.forEach((l) => {
+        c.fillStyle = l.col;
+        c.beginPath();
+        c.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+        c.fill();
+      });
+
+      c.fillStyle = "rgba(15, 23, 42, 0.65)";
+      c.fillRect(0, 410, W, 206);
+
+      // Shoulders & Jacket
+      c.fillStyle = "#4338ca";
+      c.beginPath();
+      c.moveTo(295, 616);
+      c.quadraticCurveTo(325, 430, 520, 430);
+      c.quadraticCurveTo(715, 430, 745, 616);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = "#e2e8f0";
+      c.beginPath();
+      c.moveTo(458, 434);
+      c.lineTo(520, 504);
+      c.lineTo(582, 434);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = "#e0a984";
+      c.fillRect(486, 365, 68, 86);
+
+      // Ears & Face
+      c.fillStyle = "#e0a984";
+      c.beginPath();
+      c.arc(392, 276, 22, 0, Math.PI * 2);
+      c.arc(648, 276, 22, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = "#f2c19e";
+      c.beginPath();
+      c.ellipse(520, 270, 128, 148, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Hair
+      c.fillStyle = "#1e1b4b";
+      c.beginPath();
+      c.ellipse(520, 178, 134, 86, 0, Math.PI, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.moveTo(388, 214);
+      c.quadraticCurveTo(444, 128, 548, 146);
+      c.quadraticCurveTo(624, 158, 652, 216);
+      c.quadraticCurveTo(590, 168, 514, 174);
+      c.quadraticCurveTo(436, 174, 388, 214);
+      c.fill();
+
+      // Eyebrows & Eyes
+      c.strokeStyle = "#1e1b4b";
+      c.lineWidth = 8;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(442, 226);
+      c.quadraticCurveTo(470, 212, 496, 224);
+      c.moveTo(544, 224);
+      c.quadraticCurveTo(570, 212, 598, 226);
+      c.stroke();
+
+      c.fillStyle = "#0f172a";
+      c.beginPath();
+      c.arc(470, 260, 12, 0, Math.PI * 2);
+      c.arc(570, 260, 12, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(474, 256, 4, 0, Math.PI * 2);
+      c.arc(574, 256, 4, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = "#c07f5b";
+      c.lineWidth = 6;
+      c.beginPath();
+      c.moveTo(520, 260);
+      c.lineTo(512, 302);
+      c.lineTo(528, 308);
+      c.stroke();
+
+      c.strokeStyle = "#9a3412";
+      c.lineWidth = 7.5;
+      c.beginPath();
+      c.moveTo(482, 336);
+      c.quadraticCurveTo(520, 366, 558, 336);
+      c.stroke();
+    }
+    drawBaseScene(bctx);
+
+    const workCanvas = document.createElement("canvas");
+    workCanvas.width = W;
+    workCanvas.height = H;
+    const wctx = workCanvas.getContext("2d");
+
+    const FX = 365;
+    const FY = 104;
+    const FW = 310;
+    const FH = 332;
+
+    const pills = [0, 1, 2, 3].map((i) => document.getElementById("s05-m" + i));
+    const activeNameEl = document.getElementById("s05-active-name");
+    const activeMetaEl = document.getElementById("s05-active-meta");
+
+    const MODES = [
+      { name: "Gaussian Blur", meta: "Smooth optical veil" },
+      { name: "Pixelation", meta: "Crisp 24px mosaic" },
+      { name: "Emoji Masking", meta: "Playful face cover" },
+      { name: "Solid Cover", meta: "Clean matte shield" },
+    ];
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    function setActivePill(idx) {
+      pills.forEach((p, i) => {
+        const title = p.querySelector(".s05-pill-title");
+        const sub = p.querySelector(".s05-pill-sub");
+        if (i === idx) {
+          p.style.background = "linear-gradient(135deg, #7c3aed, #3b82f6)";
+          p.style.borderColor = "#ddd6fe";
+          title.style.color = "#ffffff";
+          sub.style.color = "#e0e7ff";
+        } else {
+          p.style.background = "rgba(15, 23, 42, 0.9)";
+          p.style.borderColor = "rgba(148, 163, 184, 0.22)";
+          title.style.color = "#cbd5e1";
+          sub.style.color = "#64748b";
+        }
+      });
+      activeNameEl.textContent = MODES[idx].name;
+      activeMetaEl.textContent = MODES[idx].meta;
+    }
+
+    function renderFrame(t) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(baseCanvas, 0, 0);
+
+      let mode = 0;
+      if (t >= 7.25) mode = 3;
+      else if (t >= 5.6) mode = 2;
+      else if (t >= 4.05) mode = 1;
+      setActivePill(mode);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(FX, FY, FW, FH, 46);
+      ctx.clip();
+
+      if (mode === 0) {
+        const strength = clamp01((t - 1.8) / 0.85);
+        if (strength > 0.01) {
+          const factor = Math.max(1, Math.round(1 + strength * 24));
+          const sw = Math.max(4, Math.floor(FW / factor));
+          const sh = Math.max(4, Math.floor(FH / factor));
+          wctx.clearRect(0, 0, W, H);
+          wctx.imageSmoothingEnabled = true;
+          wctx.imageSmoothingQuality = "high";
+          wctx.drawImage(baseCanvas, FX, FY, FW, FH, 0, 0, sw, sh);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(workCanvas, 0, 0, sw, sh, FX, FY, FW, FH);
+        }
+      } else if (mode === 1) {
+        const p = clamp01((t - 4.05) / 0.35);
+        const block = Math.round(10 + 20 * p);
+        const sw = Math.max(4, Math.floor(FW / block));
+        const sh = Math.max(4, Math.floor(FH / block));
+        wctx.clearRect(0, 0, W, H);
+        wctx.imageSmoothingEnabled = false;
+        wctx.drawImage(baseCanvas, FX, FY, FW, FH, 0, 0, sw, sh);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(workCanvas, 0, 0, sw, sh, FX, FY, FW, FH);
+      } else if (mode === 2) {
+        const p = clamp01((t - 5.6) / 0.32);
+        const s = 0.72 + 0.28 * (1 - Math.pow(1 - p, 3));
+        const emoji = t > 6.45 ? "😊" : "😎";
+        ctx.translate(FX + FW / 2, FY + FH / 2);
+        ctx.scale(s, s);
+        ctx.font = "256px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(emoji, 0, 14);
+      } else {
+        const p = clamp01((t - 7.25) / 0.3);
+        let fill = "#7c3aed";
+        if (t > 9.35) fill = "#0f172a";
+        else if (t > 8.55) fill = "#3b82f6";
+        ctx.globalAlpha = 0.96 * p + 0.04;
+        ctx.fillStyle = fill;
+        ctx.fillRect(FX, FY, FW, FH);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(FX + 12, FY + 12, FW - 24, FH - 24, 34);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = mode === 1 ? "#60a5fa" : "#a78bfa";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(FX, FY, FW, FH, 46);
+      ctx.stroke();
+
+      if (mode === 3) {
+        const swatches = ["#7c3aed", "#3b82f6", "#0f172a"];
+        swatches.forEach((col, i) => {
+          const active = (t <= 8.55 && i === 0) || (t > 8.55 && t <= 9.35 && i === 1) || (t > 9.35 && i === 2);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(465 + i * 55, 492, active ? 16 : 11, 0, Math.PI * 2);
+          ctx.fill();
+          if (active) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+          }
+        });
+      }
+    }
+
+    renderFrame(0);
+    const tl = gsap.timeline({ paused: true });
+    const proxy = { t: 0 };
+
+    tl.fromTo("#s05-left", { opacity: 0.5, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power4.out" }, 0);
+    tl.fromTo("#s05-stage-card", { opacity: 0.75, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power4.out" }, 0);
+    tl.to(proxy, { t: 10.5, duration: 10.5, ease: "none", onUpdate: () => renderFrame(proxy.t) }, 0);
+    tl.to(["#s05-left", "#s05-stage-card"], { opacity: 0.2, scale: 0.94, duration: 0.24, ease: "power3.in" }, 10.25);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

@@ -1,0 +1,349 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, #151742 0%, #060916 72%, #03050d 100%);
+      font-family: "Inter", sans-serif;
+    }
+
+    #s03-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: block;
+      z-index: 5;
+    }
+
+    #s03-tagline-wrap {
+      position: absolute;
+      top: 110px;
+      left: 192px;
+      width: 1536px;
+      text-align: center;
+      z-index: 15;
+    }
+
+    .s03-tag-line {
+      display: inline-block;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+      margin: 0 14px;
+    }
+
+    .s03-purple { color: #a78bfa; }
+
+    #s03-wordmark-wrap {
+      position: absolute;
+      top: 375px;
+      left: 870px;
+      width: 780px;
+      text-align: left;
+      z-index: 18;
+    }
+
+    #s03-wordmark {
+      font-size: 164px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      color: #ffffff;
+      line-height: 1;
+      display: inline-block;
+      opacity: 0;
+    }
+
+    #s03-wordmark .s03-i-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    #s03-wordmark .s03-i-dot {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      border-radius: 50%;
+      background: #7c3aed;
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.75);
+    }
+
+    #s03-sub {
+      margin-top: 20px;
+      font-size: 38px;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: -0.015em;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <canvas id="s03-canvas" width="1920" height="1080" data-layout-ignore></canvas>
+
+    <div id="s03-tagline-wrap">
+      <p id="s03-t1" class="s03-tag-line">Your memories.</p>
+      <p id="s03-t2" class="s03-tag-line"><span class="s03-purple">Their privacy.</span></p>
+    </div>
+
+    <div id="s03-wordmark-wrap">
+      <div id="s03-wordmark">Mask<span class="s03-i-wrap">ı<span class="s03-i-dot"></span></span>t</div>
+      <div id="s03-sub">Privacy-first photo protection</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("s03-canvas");
+    let renderer, scene, camera, prismGroup, squircleMesh, maskMesh, ringMesh;
+    let brackets = [];
+    let keyLight, rimLight, coreLight;
+    let glReady = false;
+
+    function buildSquircleShape(size, radius) {
+      const s = new THREE.Shape();
+      const h = size / 2;
+      const r = radius;
+      s.moveTo(-h + r, -h);
+      s.lineTo(h - r, -h);
+      s.quadraticCurveTo(h, -h, h, -h + r);
+      s.lineTo(h, h - r);
+      s.quadraticCurveTo(h, h, h - r, h);
+      s.lineTo(-h + r, h);
+      s.quadraticCurveTo(-h, h, -h, h - r);
+      s.lineTo(-h, -h + r);
+      s.quadraticCurveTo(-h, -h, -h + r, -h);
+      return s;
+    }
+
+    function buildMasqueradeMaskShape() {
+      const m = new THREE.Shape();
+      m.moveTo(0, 0.24);
+      m.bezierCurveTo(0.32, 0.24, 0.56, 0.44, 0.88, 0.36);
+      m.bezierCurveTo(0.84, 0.02, 0.66, -0.34, 0.34, -0.34);
+      m.bezierCurveTo(0.16, -0.34, 0.08, -0.18, 0, -0.18);
+      m.bezierCurveTo(-0.08, -0.18, -0.16, -0.34, -0.34, -0.34);
+      m.bezierCurveTo(-0.66, -0.34, -0.84, 0.02, -0.88, 0.36);
+      m.bezierCurveTo(-0.56, 0.44, -0.32, 0.24, 0, 0.24);
+
+      const leftEye = new THREE.Path();
+      leftEye.moveTo(-0.56, 0.05);
+      leftEye.bezierCurveTo(-0.46, 0.16, -0.22, 0.14, -0.16, 0.01);
+      leftEye.bezierCurveTo(-0.24, -0.11, -0.46, -0.09, -0.56, 0.05);
+      m.holes.push(leftEye);
+
+      const rightEye = new THREE.Path();
+      rightEye.moveTo(0.56, 0.05);
+      rightEye.bezierCurveTo(0.46, 0.16, 0.22, 0.14, 0.16, 0.01);
+      rightEye.bezierCurveTo(0.24, -0.11, 0.46, -0.09, 0.56, 0.05);
+      m.holes.push(rightEye);
+
+      return m;
+    }
+
+    function buildBracketCorner() {
+      const b = new THREE.Shape();
+      const t = 0.085;
+      const len = 0.44;
+      b.moveTo(0, 0);
+      b.lineTo(len, 0);
+      b.lineTo(len, t);
+      b.lineTo(t, t);
+      b.lineTo(t, len);
+      b.lineTo(0, len);
+      b.closePath();
+      return b;
+    }
+
+    function initThree() {
+      if (!window.THREE) return;
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.setPixelRatio(1);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(34, 1920 / 1080, 0.1, 50);
+      camera.position.set(0, 0, 8.6);
+
+      keyLight = new THREE.DirectionalLight(0xfff1e6, 1.55);
+      keyLight.position.set(-3.5, 4.5, 5.2);
+      scene.add(keyLight);
+
+      rimLight = new THREE.DirectionalLight(0x3b82f6, 2.1);
+      rimLight.position.set(4.0, -2.5, -3.5);
+      scene.add(rimLight);
+
+      coreLight = new THREE.PointLight(0x7c3aed, 3.2, 8);
+      coreLight.position.set(0, 0.2, 1.8);
+      scene.add(coreLight);
+
+      scene.add(new THREE.AmbientLight(0x1e293b, 0.9));
+
+      prismGroup = new THREE.Group();
+      prismGroup.position.set(0, 0.1, 0);
+      scene.add(prismGroup);
+
+      const sqGeo = new THREE.ExtrudeGeometry(buildSquircleShape(2.45, 0.56), {
+        depth: 0.36,
+        bevelEnabled: true,
+        bevelSegments: 5,
+        steps: 1,
+        bevelSize: 0.08,
+        bevelThickness: 0.08,
+      });
+      sqGeo.center();
+      const sqMat = new THREE.MeshStandardMaterial({
+        color: 0x161b48,
+        emissive: 0x2e1065,
+        emissiveIntensity: 0.45,
+        metalness: 0.45,
+        roughness: 0.45,
+      });
+      squircleMesh = new THREE.Mesh(sqGeo, sqMat);
+      prismGroup.add(squircleMesh);
+
+      const ringGeo = new THREE.TorusGeometry(1.72, 0.025, 16, 72);
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6,
+        emissive: 0x7c3aed,
+        emissiveIntensity: 0.85,
+        metalness: 0.3,
+        roughness: 0.35,
+      });
+      ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.position.z = -0.32;
+      prismGroup.add(ringMesh);
+
+      const brGeo = new THREE.ExtrudeGeometry(buildBracketCorner(), {
+        depth: 0.08,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        bevelSize: 0.015,
+        bevelThickness: 0.015,
+      });
+      const brMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        emissive: 0x60a5fa,
+        emissiveIntensity: 0.2,
+        metalness: 0.2,
+        roughness: 0.38,
+      });
+
+      const corners = [
+        { x: -0.82, y: 0.82, rz: -Math.PI / 2 },
+        { x: 0.82, y: 0.82, rz: Math.PI },
+        { x: 0.82, y: -0.82, rz: Math.PI / 2 },
+        { x: -0.82, y: -0.82, rz: 0 },
+      ];
+      brackets = corners.map((c) => {
+        const mesh = new THREE.Mesh(brGeo, brMat);
+        mesh.rotation.z = c.rz;
+        mesh.userData = { targetX: c.x, targetY: c.y };
+        prismGroup.add(mesh);
+        return mesh;
+      });
+
+      const maskGeo = new THREE.ExtrudeGeometry(buildMasqueradeMaskShape(), {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        bevelSize: 0.025,
+        bevelThickness: 0.025,
+      });
+      maskGeo.center();
+      const maskMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xa78bfa,
+        emissiveIntensity: 0.16,
+        metalness: 0.15,
+        roughness: 0.32,
+      });
+      maskMesh = new THREE.Mesh(maskGeo, maskMat);
+      maskMesh.scale.set(0.76, 0.76, 0.76);
+      maskMesh.position.set(0, -0.02, 0.28);
+      prismGroup.add(maskMesh);
+
+      glReady = true;
+    }
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - clamp01(x), 3);
+    }
+    function easeInOutCubic(x) {
+      const t = clamp01(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function render3D(t) {
+      if (!glReady) return;
+
+      const enterP = easeOutCubic(t / 2.5);
+      const snapP = easeOutCubic((t - 2.3) / 0.75);
+      // Slide prism left at 2.85s to form the horizontal Maskit lockup!
+      const slideLeft = easeInOutCubic((t - 2.85) / 0.75);
+      const exitP = easeInOutCubic((t - 6.1) / 0.4);
+
+      prismGroup.position.x = -2.25 * slideLeft;
+      prismGroup.position.y = 0.06;
+      prismGroup.position.z = -5.0 + 5.0 * enterP;
+      prismGroup.rotation.y = -1.65 * (1 - enterP) + 0.14 * Math.sin(t * 0.9) * (1 - slideLeft);
+      prismGroup.rotation.x = 0.35 * (1 - enterP);
+      prismGroup.scale.setScalar((0.88 + 0.08 * snapP) * (1 - 0.12 * exitP));
+
+      ringMesh.rotation.z = t * 0.65;
+      ringMesh.rotation.x = 0.25 * (1 - snapP);
+      ringMesh.scale.setScalar(1.32 - 0.32 * snapP);
+
+      const spread = 1.65 * (1 - snapP) + 1.0;
+      brackets.forEach((b) => {
+        b.position.x = b.userData.targetX * spread;
+        b.position.y = b.userData.targetY * spread;
+        b.position.z = 0.26 + 0.8 * (1 - snapP);
+      });
+
+      const maskReveal = easeOutCubic((t - 2.5) / 0.55);
+      maskMesh.position.z = 0.1 + 0.22 * maskReveal;
+      maskMesh.scale.setScalar(0.55 + 0.24 * maskReveal);
+
+      keyLight.position.x = -4.0 + 7.5 * clamp01((t - 2.5) / 2.2);
+
+      renderer.render(scene, camera);
+    }
+
+    initThree();
+    render3D(0);
+
+    const tl = gsap.timeline({ paused: true });
+    const proxy = { t: 0 };
+
+    tl.to(
+      proxy,
+      {
+        t: 6.5,
+        duration: 6.5,
+        ease: "none",
+        onUpdate: () => render3D(proxy.t),
+      },
+      0,
+    );
+
+    tl.fromTo("#s03-t1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.75);
+    tl.fromTo("#s03-t2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 1.85);
+
+    // Horizontal Maskit lockup sweeps in right of the 3D squircle on "Meet Maskit."
+    tl.fromTo("#s03-wordmark", { opacity: 0, x: 40, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.45, ease: "power4.out" }, 3.25);
+    tl.fromTo("#s03-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 3.60);
+
+    tl.to(["#s03-tagline-wrap", "#s03-wordmark-wrap"], { opacity: 0.15, duration: 0.24, ease: "power3.in" }, 6.22);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["s03"] = tl;
+  </script>
+</template>
