@@ -19,6 +19,7 @@ export const DEFAULT_BLUR_INTENSITY = 72;
 export const DEFAULT_EFFECT_TYPE: BlurEffect = "emoji";
 export const DEFAULT_SOLID_COLOR = "#0f172a";
 export const DEFAULT_FACE_EMOJI = "😊";
+export const DEFAULT_IMAGE_MIN_CONFIDENCE = 0.55;
 export const MIN_ZOOM = 0.2;
 export const MAX_ZOOM = 3.0;
 export const ZOOM_STEP = 0.2;
@@ -38,11 +39,13 @@ export interface EditorState {
   imageMetadata: ImageMetadata | null;
   metadata: ImageMetadata | null;
 
+  rawDetectedFaces: DetectedFace[];
   detectedFaces: DetectedFace[];
   faces: DetectedFace[];
   selectedFaceIds: string[];
   selectedIds: string[];
   activeFaceId: string | null;
+  minFaceConfidence: number;
 
   blurIntensity: number;
   effectType: BlurEffect;
@@ -73,6 +76,7 @@ export interface EditorActions {
   deselectAllFaces: () => void;
   deselectAll: () => void;
   setActiveFace: (faceId: string | null) => void;
+  setMinFaceConfidence: (confidence: number) => void;
   setDrawingMode: (enabled: boolean) => void;
   toggleDrawingMode: () => void;
 
@@ -109,11 +113,13 @@ const initialState: EditorState = {
   imageMetadata: null,
   metadata: null,
 
+  rawDetectedFaces: [],
   detectedFaces: [],
   faces: [],
   selectedFaceIds: [],
   selectedIds: [],
   activeFaceId: null,
+  minFaceConfidence: DEFAULT_IMAGE_MIN_CONFIDENCE,
 
   blurIntensity: DEFAULT_BLUR_INTENSITY,
   effectType: DEFAULT_EFFECT_TYPE,
@@ -156,6 +162,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       image: payload.element,
       imageMetadata: payload.metadata,
       metadata: payload.metadata,
+      rawDetectedFaces: [],
       detectedFaces: [],
       faces: [],
       selectedFaceIds: [],
@@ -182,12 +189,13 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         if (get().imageUrl !== payload.url) return;
 
         get().setDetectedFaces(faces);
+        const filteredCount = get().detectedFaces.length;
 
-        if (faces.length === 0) {
+        if (filteredCount === 0) {
           toast.info("No faces detected in this image.");
         } else {
           toast.success(
-            `Detected ${faces.length} ${faces.length === 1 ? "face" : "faces"}. All selected for masking.`
+            `Detected ${filteredCount} ${filteredCount === 1 ? "face" : "faces"}. All selected for masking.`
           );
         }
       } catch (err) {
@@ -211,10 +219,13 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     }),
 
   setDetectedFaces: (faces) => {
-    const ids = faces.map((f) => f.id);
+    const threshold = get().minFaceConfidence;
+    const filtered = faces.filter((f) => f.confidence >= threshold);
+    const ids = filtered.map((f) => f.id);
     set({
-      detectedFaces: faces,
-      faces,
+      rawDetectedFaces: faces,
+      detectedFaces: filtered,
+      faces: filtered,
       // Select all detected faces by default to protect privacy immediately.
       selectedFaceIds: ids,
       selectedIds: ids,
@@ -222,7 +233,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       detectionStatus: "ready",
       detectionError: null,
     });
-    trackEvent("image_loaded", { face_count: faces.length });
+    trackEvent("image_loaded", { face_count: filtered.length });
   },
 
   toggleFace: (faceId) =>
@@ -258,6 +269,39 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   deselectAll: () => get().deselectAllFaces(),
 
   setActiveFace: (faceId) => set({ activeFaceId: faceId }),
+
+  setMinFaceConfidence: (confidence) =>
+    set((state) => {
+      const clamped =
+        Math.round(Math.min(0.9, Math.max(0.38, confidence)) * 100) / 100;
+      const prevVisibleAutoIds = new Set(
+        state.detectedFaces.filter((f) => !f.isManual).map((f) => f.id)
+      );
+      const prevSelectedIds = new Set(state.selectedFaceIds);
+      const manualFaces = state.detectedFaces.filter((f) => f.isManual);
+      const filteredAuto = state.rawDetectedFaces.filter(
+        (f) => f.confidence >= clamped
+      );
+      const nextFaces = [...filteredAuto, ...manualFaces];
+      const nextSelected = nextFaces
+        .filter((f) =>
+          prevVisibleAutoIds.has(f.id) || f.isManual
+            ? prevSelectedIds.has(f.id)
+            : true
+        )
+        .map((f) => f.id);
+
+      return {
+        minFaceConfidence: clamped,
+        detectedFaces: nextFaces,
+        faces: nextFaces,
+        selectedFaceIds: nextSelected,
+        selectedIds: nextSelected,
+        activeFaceId: nextFaces.some((f) => f.id === state.activeFaceId)
+          ? state.activeFaceId
+          : null,
+      };
+    }),
 
   setDrawingMode: (enabled) =>
     set((state) => ({

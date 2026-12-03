@@ -15,25 +15,25 @@ const STEPS = [
     icon: Upload,
     title: "Upload",
     description:
-      "Drop a photo or pick one from your device. It opens instantly in the editor.",
+      "Drop a photo or video from your device. It opens directly in the local browser editor.",
   },
   {
     icon: ScanFace,
-    title: "Detect",
+    title: "Detect & Track",
     description:
-      "A face model running on your device finds every face and marks it with a box.",
+      "On-device MediaPipe models find faces in images and track each person across video frames.",
   },
   {
     icon: Sparkles,
     title: "Mask",
     description:
-      "Cover with emojis, blur, pixelate, or solid mask each face. Keep the people you want visible.",
+      "Apply emojis, blur, pixelation, or solid covers globally or per person while keeping others visible.",
   },
   {
     icon: Download,
     title: "Download",
     description:
-      "Export a PNG or JPEG at full resolution. Your original file is never touched.",
+      "Export full-resolution PNG/JPEG photos or MP4/WebM videos with original audio preserved.",
   },
 ];
 

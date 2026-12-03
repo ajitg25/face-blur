@@ -27,6 +27,7 @@ import {
   formatDimensions,
 } from "@/lib/image-utils";
 import { useEditorStore } from "@/store/editor-store";
+import { useVideoStore } from "@/store/video-store";
 
 interface EditorHeaderProps {
   isSidebarOpen: boolean;
@@ -53,6 +54,7 @@ export function EditorHeader({
   const setExportStatus = useEditorStore((s) => s.setExportStatus);
   const resetSettings = useEditorStore((s) => s.resetSettings);
   const clearSession = useEditorStore((s) => s.clearSession);
+  const setHomeMode = useVideoStore((s) => s.setHomeMode);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -108,7 +110,10 @@ export function EditorHeader({
             render={
               <button
                 type="button"
-                onClick={clearSession}
+                onClick={() => {
+                  setHomeMode("image");
+                  clearSession();
+                }}
                 className="rounded-lg p-1 outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-label="Return to Maskit home"
               >
@@ -118,6 +123,17 @@ export function EditorHeader({
           />
           <TooltipContent side="bottom">Back to home</TooltipContent>
         </Tooltip>
+
+        <button
+          type="button"
+          onClick={() => {
+            setHomeMode("video");
+            clearSession();
+          }}
+          className="hidden rounded-md border border-border/80 bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+        >
+          Video Mode
+        </button>
 
         {imageMetadata ? (
           <div className="hidden min-w-0 items-center gap-2 border-l border-border pl-3 sm:flex">

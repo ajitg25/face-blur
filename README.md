@@ -9,21 +9,22 @@
 - Live site: [https://www.maskit.space](https://www.maskit.space)
 - Vercel deployment: [https://face-blur-neon.vercel.app](https://face-blur-neon.vercel.app)
 
-Maskit is a privacy-first, browser-based image anonymization tool that lets you automatically detect faces and protect identities using emoji masking, blur, pixelation, and solid covers. Every pixel stays on your device, with no image uploads, no accounts, and no server-side image processing.
+Maskit is a privacy-first, browser-based image and video anonymization tool that lets you automatically detect faces, track individuals across video frames, and protect identities using emoji masking, blur, pixelation, and solid covers. Every pixel stays on your device, with no media uploads, no accounts, and no server-side processing.
 
 ## Features
 
-- **100% On-Device Face Detection**: Uses MediaPipe Tasks Vision (`FaceDetector` with `blaze_face_short_range.tflite`) running locally via WebAssembly. Multi-scale overlapping tile detection finds both foreground and smaller background faces in group photos.
-- **Manual Face Selection**: Draw bounding boxes manually over any missed face (`Add face`), click boxes on the canvas or thumbnails in the sidebar to toggle individual faces, or use **Select all** / **Deselect all**.
-- **Four Masking Styles**:
-  - **Emoji** *(default `😊`)*: Choose from curated face emojis (`😊`, `😀`, `😎`, `😂`, `🤩`, `🥳`, `🙂`, `🤫`, `🫣`, `😶`, `🤖`, `👽`) and adjust coverage size.
-  - **Blur**: Smooth, edge-feathered blur with adjustable strength (non-cumulative, redrawn from the unmodified source image).
+- **100% On-Device Face Detection & Video Tracking**: Uses MediaPipe Tasks Vision (`FaceDetector` with `blaze_face_short_range.tflite`) running locally via WebAssembly in both `IMAGE` mode and `VIDEO` mode (`detectForVideo`). Multi-person tracking assigns stable IDs (`Person 1`, `Person 2`, ...) across motion, temporary occlusions, and crossing paths, while flagging uncertain intervals for review.
+- **Image & Video Workflows**: Switch directly between **Image Masking** (`/`) and **Video Masking** (`/video`) from the homepage or navigation bar.
+- **Individual Selection & Manual Corrections**: Draw bounding boxes manually over any missed face (`Add face`), click boxes on canvas, toggle individuals in the sidebar, adjust boxes at a specific timestamp, merge split tracks, or use **All** / **None**.
+- **Four Masking Styles (Per-Person in Videos)**:
+  - **Emoji** *(default `😊`)*: Choose from curated face emojis (`😊`, `😀`, `😎`, `😂`, `🤩`, `🥳`, `🙂`, `🤫`, `🫣`, `😶`, `🤖`, `👽`) and scale automatically with tracked faces.
+  - **Blur**: Smooth, edge-feathered blur with adjustable strength (non-cumulative, redrawn from unmodified frames).
   - **Pixelate**: Nearest-neighbor pixelation with adjustable block size.
   - **Solid**: Rounded solid color cover with presets and a custom color picker.
-- **Interactive Canvas Workspace**: Aspect-ratio-preserving preview with zoom in/out (`Ctrl`/`⌘ + wheel`), fit-to-screen, **Before / After** comparison toggle, and bounding-box visibility toggle.
-- **Full-Resolution Export**: Download as **PNG** or **JPEG** (`*-maskit.png` / `*-maskit.jpg`) at the original image dimensions with EXIF metadata stripped via HTML Canvas re-encoding.
+- **Interactive Workspaces**: Image workspace with zoom (`Ctrl`/`⌘ + wheel`), fit-to-screen, and Compare toggle; Video workspace with synchronized preview playback (`0.5x`-`2x`), seekable timeline with uncertain tracking markers, Compare toggle, and fullscreen view.
+- **Local Export with Audio Preserved**: Download images as **PNG** or **JPEG** with EXIF metadata stripped, or export videos locally via WebCodecs and Mediabunny to **MP4** (with automatic **WebM** fallback) while preserving frame timing and original audio.
 - **Light & Dark Mode**: System-aware light/dark theme toggle built with `next-themes`.
-- **Flexible Input**: Drag & drop, file picker, or clipboard paste (`JPG`, `JPEG`, `PNG`, `WebP` up to 25 MB).
+- **Flexible Input**: Images (`JPG`, `JPEG`, `PNG`, `WebP` up to 25 MB) and videos (`MP4`, `WebM` up to 250 MB / 2 minutes).
 
 ## Privacy & Local Model Assets
 

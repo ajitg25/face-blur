@@ -14,6 +14,15 @@ export interface ProcessImageOptions {
   emoji?: string;
 }
 
+/** Per-face masking configuration used when rendering mixed effects (e.g., per-person video masks). */
+export interface FaceMaskItem {
+  box: FaceBox;
+  effect: BlurEffect;
+  intensity: number;
+  solidColor?: string;
+  emoji?: string;
+}
+
 const PAD_X_RATIO = 0.24;
 const PAD_Y_RATIO = 0.28;
 
@@ -78,16 +87,42 @@ function supportsCanvasFilter(): boolean {
   return filterSupportedCache;
 }
 
+const scratchCanvasPool = new Map<string, HTMLCanvasElement>();
+
+/** Reuse temporary canvases across frames to avoid GC spikes during video playback/export. */
+function getScratchCanvas(
+  key: string,
+  width: number,
+  height: number
+): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
+  if (typeof document === "undefined") return null;
+  let canvas = scratchCanvasPool.get(key);
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    scratchCanvasPool.set(key, canvas);
+  }
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.filter = "none";
+  ctx.clearRect(0, 0, w, h);
+  return { canvas, ctx };
+}
+
 function applyBlurToRegion(
   targetCtx: CanvasRenderingContext2D,
-  sourceImage: HTMLImageElement,
+  source: CanvasImageSource,
+  srcWidth: number,
+  srcHeight: number,
   region: PaddedRegion,
   scale: number,
   intensity: number
 ): void {
-  const imgW = sourceImage.naturalWidth || sourceImage.width;
-  const imgH = sourceImage.naturalHeight || sourceImage.height;
-
   const minFaceDim = Math.min(region.width, region.height);
   const strength = Math.max(0.05, intensity / 100);
   const blurRadiusPx = Math.max(
@@ -104,53 +139,44 @@ function applyBlurToRegion(
 
   const sx = Math.max(0, srcRegionX - srcMargin);
   const sy = Math.max(0, srcRegionY - srcMargin);
-  const sRight = Math.min(imgW, srcRegionX + srcRegionW + srcMargin);
-  const sBottom = Math.min(imgH, srcRegionY + srcRegionH + srcMargin);
+  const sRight = Math.min(srcWidth, srcRegionX + srcRegionW + srcMargin);
+  const sBottom = Math.min(srcHeight, srcRegionY + srcRegionH + srcMargin);
   const sw = Math.max(1, sRight - sx);
   const sh = Math.max(1, sBottom - sy);
 
   const workW = Math.max(1, Math.round(sw * scale));
   const workH = Math.max(1, Math.round(sh * scale));
 
-  const workCanvas = document.createElement("canvas");
-  workCanvas.width = workW;
-  workCanvas.height = workH;
-  const workCtx = workCanvas.getContext("2d");
-  if (!workCtx) return;
+  const work = getScratchCanvas("blur-work", workW, workH);
+  if (!work) return;
 
   if (supportsCanvasFilter()) {
-    workCtx.filter = `blur(${blurRadiusPx}px)`;
-    workCtx.drawImage(sourceImage, sx, sy, sw, sh, 0, 0, workW, workH);
-    workCtx.filter = "none";
+    work.ctx.filter = `blur(${blurRadiusPx}px)`;
+    work.ctx.drawImage(source, sx, sy, sw, sh, 0, 0, workW, workH);
+    work.ctx.filter = "none";
   } else {
     const factor = Math.max(4, Math.round(4 + strength * 22));
     const smallW = Math.max(2, Math.round(workW / factor));
     const smallH = Math.max(2, Math.round(workH / factor));
-    const smallCanvas = document.createElement("canvas");
-    smallCanvas.width = smallW;
-    smallCanvas.height = smallH;
-    const smallCtx = smallCanvas.getContext("2d");
-    if (smallCtx) {
-      smallCtx.imageSmoothingEnabled = true;
-      smallCtx.imageSmoothingQuality = "high";
-      smallCtx.drawImage(sourceImage, sx, sy, sw, sh, 0, 0, smallW, smallH);
-      workCtx.imageSmoothingEnabled = true;
-      workCtx.imageSmoothingQuality = "high";
-      workCtx.drawImage(smallCanvas, 0, 0, smallW, smallH, 0, 0, workW, workH);
+    const small = getScratchCanvas("blur-small", smallW, smallH);
+    if (small) {
+      small.ctx.imageSmoothingEnabled = true;
+      small.ctx.imageSmoothingQuality = "high";
+      small.ctx.drawImage(source, sx, sy, sw, sh, 0, 0, smallW, smallH);
+      work.ctx.imageSmoothingEnabled = true;
+      work.ctx.imageSmoothingQuality = "high";
+      work.ctx.drawImage(small.canvas, 0, 0, smallW, smallH, 0, 0, workW, workH);
     }
   }
 
-  const maskCanvas = document.createElement("canvas");
-  maskCanvas.width = region.width;
-  maskCanvas.height = region.height;
-  const maskCtx = maskCanvas.getContext("2d");
-  if (!maskCtx) return;
+  const mask = getScratchCanvas("blur-mask", region.width, region.height);
+  if (!mask) return;
 
   const offsetX = Math.round((srcRegionX - sx) * scale);
   const offsetY = Math.round((srcRegionY - sy) * scale);
 
-  maskCtx.drawImage(
-    workCanvas,
+  mask.ctx.drawImage(
+    work.canvas,
     offsetX,
     offsetY,
     region.width,
@@ -161,30 +187,37 @@ function applyBlurToRegion(
     region.height
   );
 
-  maskCtx.globalCompositeOperation = "destination-in";
+  mask.ctx.globalCompositeOperation = "destination-in";
   const cx = region.width / 2;
   const cy = region.height / 2;
   const maxR = Math.max(cx, cy);
 
-  maskCtx.save();
-  maskCtx.translate(cx, cy);
-  maskCtx.scale(cx / maxR, cy / maxR);
-  const gradient = maskCtx.createRadialGradient(0, 0, maxR * 0.62, 0, 0, maxR);
+  mask.ctx.save();
+  mask.ctx.translate(cx, cy);
+  mask.ctx.scale(cx / maxR, cy / maxR);
+  const gradient = mask.ctx.createRadialGradient(
+    0,
+    0,
+    maxR * 0.62,
+    0,
+    0,
+    maxR
+  );
   gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
   gradient.addColorStop(0.82, "rgba(0, 0, 0, 0.92)");
   gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
-  maskCtx.fillStyle = gradient;
-  maskCtx.beginPath();
-  maskCtx.arc(0, 0, maxR, 0, Math.PI * 2);
-  maskCtx.fill();
-  maskCtx.restore();
+  mask.ctx.fillStyle = gradient;
+  mask.ctx.beginPath();
+  mask.ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+  mask.ctx.fill();
+  mask.ctx.restore();
 
-  targetCtx.drawImage(maskCanvas, region.x, region.y);
+  targetCtx.drawImage(mask.canvas, region.x, region.y);
 }
 
 function applyPixelateToRegion(
   targetCtx: CanvasRenderingContext2D,
-  sourceImage: HTMLImageElement,
+  source: CanvasImageSource,
   region: PaddedRegion,
   scale: number,
   intensity: number
@@ -198,20 +231,17 @@ function applyPixelateToRegion(
   const downW = Math.max(2, Math.round(region.width / blockSize));
   const downH = Math.max(2, Math.round(region.height / blockSize));
 
-  const tinyCanvas = document.createElement("canvas");
-  tinyCanvas.width = downW;
-  tinyCanvas.height = downH;
-  const tinyCtx = tinyCanvas.getContext("2d");
-  if (!tinyCtx) return;
+  const tiny = getScratchCanvas("pixelate-tiny", downW, downH);
+  if (!tiny) return;
 
   const sx = region.x / scale;
   const sy = region.y / scale;
   const sw = region.width / scale;
   const sh = region.height / scale;
 
-  tinyCtx.imageSmoothingEnabled = true;
-  tinyCtx.imageSmoothingQuality = "medium";
-  tinyCtx.drawImage(sourceImage, sx, sy, sw, sh, 0, 0, downW, downH);
+  tiny.ctx.imageSmoothingEnabled = true;
+  tiny.ctx.imageSmoothingQuality = "medium";
+  tiny.ctx.drawImage(source, sx, sy, sw, sh, 0, 0, downW, downH);
 
   targetCtx.save();
   const radius = Math.min(region.width, region.height) * 0.16;
@@ -227,7 +257,7 @@ function applyPixelateToRegion(
 
   targetCtx.imageSmoothingEnabled = false;
   targetCtx.drawImage(
-    tinyCanvas,
+    tiny.canvas,
     0,
     0,
     downW,
@@ -349,9 +379,11 @@ function applyEmojiToRegion(
 ): void {
   const sprite = getEmojiSprite(emoji);
   const strength = Math.max(0.05, Math.min(1, intensity / 100));
-  // Default 72% maps to ~1.35x the detected face box so circular emojis cover hair/jawline cleanly.
   const coverageScale = 0.9 + strength * 0.65;
-  const size = Math.max(12, Math.max(scaledBox.width, scaledBox.height) * coverageScale);
+  const size = Math.max(
+    12,
+    Math.max(scaledBox.width, scaledBox.height) * coverageScale
+  );
 
   const centerX = scaledBox.x + scaledBox.width / 2;
   const centerY = scaledBox.y + scaledBox.height / 2;
@@ -373,6 +405,77 @@ function applyEmojiToRegion(
 }
 
 /**
+ * Draw any `CanvasImageSource` (image, video frame, or canvas) onto `targetCanvas`
+ * and apply individual per-face masks. Always draws cleanly from the unmodified source.
+ */
+export function renderFrameWithFaceMasks(
+  targetCanvas: HTMLCanvasElement,
+  source: CanvasImageSource,
+  srcWidth: number,
+  srcHeight: number,
+  masks: FaceMaskItem[],
+  targetWidth?: number,
+  targetHeight?: number
+): void {
+  const outWidth = Math.max(1, Math.round(targetWidth ?? srcWidth));
+  const outHeight = Math.max(1, Math.round(targetHeight ?? srcHeight));
+
+  if (targetCanvas.width !== outWidth) targetCanvas.width = outWidth;
+  if (targetCanvas.height !== outHeight) targetCanvas.height = outHeight;
+
+  const ctx = targetCanvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, outWidth, outHeight);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, 0, 0, outWidth, outHeight);
+
+  if (masks.length === 0) return;
+
+  const scale = outWidth / Math.max(1, srcWidth);
+
+  for (const item of masks) {
+    const scaledBox: FaceBox = {
+      x: item.box.x * scale,
+      y: item.box.y * scale,
+      width: item.box.width * scale,
+      height: item.box.height * scale,
+    };
+
+    const region = computePaddedRegion(scaledBox, outWidth, outHeight);
+
+    switch (item.effect) {
+      case "blur":
+        applyBlurToRegion(
+          ctx,
+          source,
+          srcWidth,
+          srcHeight,
+          region,
+          scale,
+          item.intensity
+        );
+        break;
+      case "pixelate":
+        applyPixelateToRegion(ctx, source, region, scale, item.intensity);
+        break;
+      case "solid":
+        applySolidCoverToRegion(ctx, region, item.solidColor ?? "#0f172a");
+        break;
+      case "emoji":
+        applyEmojiToRegion(
+          ctx,
+          scaledBox,
+          item.emoji ?? "😊",
+          item.intensity
+        );
+        break;
+    }
+  }
+}
+
+/**
  * Render the source image onto `canvas` and apply the chosen redaction effect
  * only to selected face regions. Always redraws cleanly from the unmodified source
  * image to avoid cumulative blurring.
@@ -387,53 +490,23 @@ export function renderProcessedCanvas(
   const naturalWidth = sourceImage.naturalWidth || sourceImage.width;
   const naturalHeight = sourceImage.naturalHeight || sourceImage.height;
 
-  const outWidth = Math.max(1, Math.round(targetWidth ?? naturalWidth));
-  const outHeight = Math.max(1, Math.round(targetHeight ?? naturalHeight));
+  const masks: FaceMaskItem[] = options.faces.map((face) => ({
+    box: face.box,
+    effect: options.effect,
+    intensity: options.intensity,
+    solidColor: options.solidColor,
+    emoji: options.emoji,
+  }));
 
-  if (canvas.width !== outWidth) canvas.width = outWidth;
-  if (canvas.height !== outHeight) canvas.height = outHeight;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  ctx.clearRect(0, 0, outWidth, outHeight);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(sourceImage, 0, 0, outWidth, outHeight);
-
-  if (options.faces.length === 0) {
-    return;
-  }
-
-  const scale = outWidth / naturalWidth;
-  const solidColor = options.solidColor ?? "#0f172a";
-  const faceEmoji = options.emoji ?? "😊";
-
-  for (const face of options.faces) {
-    const scaledBox: FaceBox = {
-      x: face.box.x * scale,
-      y: face.box.y * scale,
-      width: face.box.width * scale,
-      height: face.box.height * scale,
-    };
-
-    const region = computePaddedRegion(scaledBox, outWidth, outHeight);
-
-    switch (options.effect) {
-      case "blur":
-        applyBlurToRegion(ctx, sourceImage, region, scale, options.intensity);
-        break;
-      case "pixelate":
-        applyPixelateToRegion(ctx, sourceImage, region, scale, options.intensity);
-        break;
-      case "solid":
-        applySolidCoverToRegion(ctx, region, solidColor);
-        break;
-      case "emoji":
-        applyEmojiToRegion(ctx, scaledBox, faceEmoji, options.intensity);
-        break;
-    }
-  }
+  renderFrameWithFaceMasks(
+    canvas,
+    sourceImage,
+    naturalWidth,
+    naturalHeight,
+    masks,
+    targetWidth,
+    targetHeight
+  );
 }
 
 /**
@@ -447,6 +520,12 @@ export function renderFullResolutionCanvas(
   const naturalHeight = sourceImage.naturalHeight || sourceImage.height;
 
   const canvas = document.createElement("canvas");
-  renderProcessedCanvas(canvas, sourceImage, options, naturalWidth, naturalHeight);
+  renderProcessedCanvas(
+    canvas,
+    sourceImage,
+    options,
+    naturalWidth,
+    naturalHeight
+  );
   return canvas;
 }

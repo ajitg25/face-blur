@@ -5,31 +5,10 @@ import { Droplets, Grid2x2, Square } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FACE_EMOJI_PRESETS, SOLID_COLOR_PRESETS } from "@/lib/mask-presets";
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "@/store/editor-store";
 import type { BlurEffect } from "@/types/editor";
-
-const SOLID_COLOR_PRESETS = [
-  { label: "Dark Navy", value: "#0f172a" },
-  { label: "Black", value: "#000000" },
-  { label: "Slate", value: "#64748b" },
-  { label: "White", value: "#ffffff" },
-];
-
-const FACE_EMOJI_PRESETS = [
-  { label: "Smile", value: "😊" },
-  { label: "Grin", value: "😀" },
-  { label: "Sunglasses", value: "😎" },
-  { label: "Laugh", value: "😂" },
-  { label: "Star-struck", value: "🤩" },
-  { label: "Party", value: "🥳" },
-  { label: "Gentle smile", value: "🙂" },
-  { label: "Shush", value: "🤫" },
-  { label: "Peeking", value: "🫣" },
-  { label: "No mouth", value: "😶" },
-  { label: "Robot", value: "🤖" },
-  { label: "Alien", value: "👽" },
-];
 
 export function BlurControls() {
   const effectType = useEditorStore((s) => s.effectType);
