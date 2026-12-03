@@ -23,9 +23,9 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_URL = "https://maskit.space";
-const SITE_TITLE = "Maskit | Mask anything. Share confidently.";
+const SITE_TITLE = "Maskit — Free Private Face Blur & Emoji Masking in Browser";
 const SITE_DESCRIPTION =
-  "Detect faces automatically. Blur, pixelate, or cover them with emojis. You decide what stays visible. A privacy-first, browser-based image anonymization tool.";
+  "Blur, pixelate, or cover faces with emojis in photos and videos—100% locally in your browser. Free on-device face detection with zero server uploads and EXIF stripping.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -38,15 +38,29 @@ export const metadata: Metadata = {
   keywords: [
     "Maskit",
     "maskit.space",
+    "blur faces in photo",
+    "blur faces in video",
+    "face anonymizer",
     "image anonymization",
-    "blur faces",
     "emoji face cover",
-    "pixelate faces",
+    "pixelate faces online",
     "privacy photo editor",
+    "no upload face blur",
     "on-device face detection",
   ],
   alternates: {
     canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
     type: "website",

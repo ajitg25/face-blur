@@ -35,20 +35,14 @@ export function Hero() {
             100% on-device. Your media never leaves your browser.
           </motion.p>
 
-          <motion.h1
-            {...fadeUp(0.05)}
-            className="text-balance font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-[4.25rem] md:leading-[1.06]"
-          >
+          <h1 className="text-balance font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-[4.25rem] md:leading-[1.06]">
             Mask anything. Share confidently.
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            {...fadeUp(0.1)}
-            className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl"
-          >
+          <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl">
             Detect faces automatically in photos and videos. Blur, pixelate, or
             cover them with emojis. You decide what stays visible.
-          </motion.p>
+          </p>
 
           <motion.div
             {...fadeUp(0.15)}

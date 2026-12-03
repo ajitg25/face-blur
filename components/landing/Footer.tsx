@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Lock } from "lucide-react";
 
 import { Logo } from "@/components/logo";
@@ -16,18 +17,30 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-6">
-          <a href="#features" className="transition-colors hover:text-foreground">
+          <Link
+            href="/video"
+            className="transition-colors hover:text-foreground"
+          >
+            Video Masking
+          </Link>
+          <Link
+            href="/#features"
+            className="transition-colors hover:text-foreground"
+          >
             Features
-          </a>
-          <a
-            href="#how-it-works"
+          </Link>
+          <Link
+            href="/#how-it-works"
             className="transition-colors hover:text-foreground"
           >
             How it works
-          </a>
-          <a href="#privacy" className="transition-colors hover:text-foreground">
+          </Link>
+          <Link
+            href="/#privacy"
+            className="transition-colors hover:text-foreground"
+          >
             Privacy
-          </a>
+          </Link>
           <a
             href="https://x.com/unfiltered_ajit"
             target="_blank"
