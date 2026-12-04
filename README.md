@@ -15,6 +15,7 @@ Maskit is a privacy-first, browser-based image and video anonymization tool that
 
 - **100% On-Device Face Detection & Video Tracking**: Uses MediaPipe Tasks Vision (`FaceDetector` with `blaze_face_short_range.tflite`) running locally via WebAssembly in both `IMAGE` mode and `VIDEO` mode (`detectForVideo`). Multi-person tracking assigns stable IDs (`Person 1`, `Person 2`, ...) across motion, temporary occlusions, and crossing paths, while flagging uncertain intervals for review.
 - **Image & Video Workflows**: Switch directly between **Image Masking** (`/`) and **Video Masking** (`/video`) from the homepage or navigation bar.
+- **Adjustable Confidence Filter (`70%` Default)**: Both image and video editors start at a `0.70` (`70%`) minimum confidence filter (`Balanced` preset) to minimize false positives, while keeping lower-confidence candidates cached for instant slider or `Sensitive` / `Strict` preset adjustments without re-running detection.
 - **Individual Selection & Manual Corrections**: Draw bounding boxes manually over any missed face (`Add face`), click boxes on canvas, toggle individuals in the sidebar, adjust boxes at a specific timestamp, merge split tracks, or use **All** / **None**.
 - **Four Masking Styles (Per-Person in Videos)**:
   - **Emoji** *(default `😊`)*: Choose from curated face emojis (`😊`, `😀`, `😎`, `😂`, `🤩`, `🥳`, `🙂`, `🤫`, `🫣`, `😶`, `🤖`, `👽`) and scale automatically with tracked faces.
@@ -25,6 +26,7 @@ Maskit is a privacy-first, browser-based image and video anonymization tool that
 - **Local Export with Audio Preserved**: Download images as **PNG** or **JPEG** with EXIF metadata stripped, or export videos locally via WebCodecs and Mediabunny to **MP4** (with automatic **WebM** fallback) while preserving frame timing and original audio.
 - **Light & Dark Mode**: System-aware light/dark theme toggle built with `next-themes`.
 - **Flexible Input**: Images (`JPG`, `JPEG`, `PNG`, `WebP` up to 25 MB) and videos (`MP4`, `WebM` up to 250 MB / 2 minutes).
+- **SEO & Rich Metadata**: App Router `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, per-route canonicals, dedicated OpenGraph/Twitter social cards for `/` and `/video`, crawlable FAQs, and Schema.org JSON-LD (`WebApplication`, `FAQPage`, `HowTo`, `BreadcrumbList`).
 
 ## Privacy & Local Model Assets
 
@@ -37,9 +39,10 @@ Maskit is a privacy-first, browser-based image and video anonymization tool that
 
 - **Framework**: Next.js 16 (App Router, Turbopack), React 19, TypeScript
 - **Styling & UI**: Tailwind CSS v4, shadcn/ui (Base UI Nova preset), Geist fonts, Lucide icons, Motion, Sonner, `next-themes`
-- **Face Detection**: `@mediapipe/tasks-vision` (`FaceDetector` in `IMAGE` mode)
-- **Image Processing**: HTML5 Canvas API
+- **Face Detection**: `@mediapipe/tasks-vision` (`FaceDetector` in `IMAGE` and `VIDEO` modes)
+- **Media Processing**: HTML5 Canvas API, WebCodecs, Mediabunny
 - **State Management**: Zustand
+- **SEO & Structured Data**: Next.js Metadata Routes + Schema.org JSON-LD (`WebApplication`, `FAQPage`, `HowTo`, `BreadcrumbList`)
 - **Analytics (Optional)**: Vercel Web Analytics (`@vercel/analytics/next`) & Google Analytics 4 (`@next/third-parties/google`)
 
 ## Project Structure
@@ -49,14 +52,23 @@ app/
   apple-icon.png         # Apple touch icon (from favicon.png)
   globals.css            # Tailwind v4 theme tokens (light & dark)
   icon.png               # Maskit PNG favicon
-  layout.tsx             # Root layout, metadata, Geist fonts, ThemeProvider, Toaster, Analytics
-  opengraph-image.tsx    # Generated 1200x630 Open Graph social image
-  page.tsx               # Entry route
-  twitter-image.tsx      # Generated Twitter summary large image
+  layout.tsx             # Root layout, metadata, robots directives, Geist fonts, providers
+  manifest.ts            # Generated web app manifest (/manifest.webmanifest)
+  opengraph-image.tsx    # Generated 1200x630 Open Graph social image for /
+  page.tsx               # Entry route + WebApplication, FAQPage, and HowTo JSON-LD
+  robots.ts              # Generated crawler directives (/robots.txt)
+  sitemap.ts             # Generated XML sitemap (/sitemap.xml)
+  twitter-image.tsx      # Generated Twitter summary large image for /
+  video/
+    opengraph-image.tsx  # Generated 1200x630 Open Graph social image for /video
+    page.tsx             # /video route + canonical, metadata, and JSON-LD schemas
+    twitter-image.tsx    # Generated Twitter summary large image for /video
 components/
-  editor/                # Editor workspace, canvas overlay, sidebar, controls & export
-  landing/               # Navbar, Hero, UploadZone, HowItWorks, Features, Privacy, FinalCta, Footer
+  editor/                # Image editor workspace, canvas overlay, confidence slider, export
+  landing/               # Navbar, Hero, UploadZone, HowItWorks, Features, Privacy, Faq, FinalCta, Footer
+  seo/                   # JsonLd schema builders/renderer & OgCardTemplate
   ui/                    # shadcn/ui components
+  video/                 # Video landing, player canvas, timeline, sidebar, confidence filter, export
   logo.tsx               # Maskit logo component (renders light/dark logos)
   maskit-app.tsx         # Landing <-> Editor view transition & resource cleanup
   theme-provider.tsx     # next-themes wrapper
@@ -66,9 +78,15 @@ hooks/
 lib/
   analytics.ts           # Privacy-safe GA4 event wrapper
   face-detection.ts      # Multi-scale MediaPipe FaceDetector singleton & NMS
+  faq-data.ts            # Shared FAQ entries and HowTo steps for UI and JSON-LD
   image-export.ts        # Full-resolution PNG/JPEG export & Object URL download
   image-processing.ts    # Non-cumulative Canvas Emoji, Blur, Pixelate, and Solid rendering
   image-utils.ts         # Validation, dimension loading, and face thumbnail crops
+  mask-presets.ts        # Default masking styles, colors, and emojis
+  video-export.ts        # Browser-side MP4/WebM export via WebCodecs and Mediabunny
+  video-face-detection.ts # Video frame sampling & MediaPipe VIDEO detection
+  video-tracking.ts      # Multi-person tracking, occlusion recovery & confidence gating (0.70 default)
+  video-utils.ts         # Video metadata loading and validation
 public/
   favicon.png            # Compact squircle icon asset
   logo.png               # Maskit light-mode brand logo
@@ -76,10 +94,12 @@ public/
   mediapipe/wasm/        # Local MediaPipe WASM runtime files
   models/                # blaze_face_short_range.tflite
 store/
-  editor-store.ts        # Zustand store for image, faces, effects, zoom, and statuses
+  editor-store.ts        # Zustand store for image editor state (0.70 default confidence)
+  video-store.ts         # Zustand store for video tracking, playback, masks & export
 types/
-  editor.ts              # Effect, export, zoom, and metadata types
+  editor.ts              # Image effect, export, zoom, and metadata types
   face.ts                # Bounding box and detected face types
+  video.ts               # Tracked person, observation, interval & export types
 ```
 
 ## Getting Started
