@@ -27,6 +27,12 @@ export function Footer() {
             Video Masking
           </Link>
           <Link
+            href="/blog"
+            className="transition-colors hover:text-foreground"
+          >
+            Blog
+          </Link>
+          <Link
             href="/#features"
             className="transition-colors hover:text-foreground"
           >

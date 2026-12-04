@@ -1,3 +1,4 @@
+import { LatestGuidesSection } from "@/components/blog/LatestGuidesSection";
 import { FaqSection } from "@/components/landing/Faq";
 import { Features } from "@/components/landing/Features";
 import { FinalCta } from "@/components/landing/FinalCta";
@@ -23,6 +24,7 @@ export function LandingPage() {
           subtitle="Clear answers on local browser privacy, EXIF removal, masking styles, and video exports."
           items={HOME_FAQS}
         />
+        <LatestGuidesSection />
         <FinalCta />
       </main>
       <Footer />

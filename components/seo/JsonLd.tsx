@@ -33,6 +33,17 @@ export interface BreadcrumbEntry {
   item: string;
 }
 
+interface ArticleSchemaInput {
+  headline: string;
+  description: string;
+  url: string;
+  datePublished: string;
+  dateModified?: string;
+  image?: string;
+  keywords?: readonly string[];
+  section?: string;
+}
+
 /** Builds Schema.org WebApplication structured data for a Maskit tool page. */
 export function createWebAppSchema({
   name,
@@ -114,6 +125,49 @@ export function createBreadcrumbSchema(
       name: entry.name,
       item: entry.item,
     })),
+  };
+}
+
+/** Builds Schema.org BlogPosting structured data for editorial guide pages. */
+export function createArticleSchema({
+  headline,
+  description,
+  url,
+  datePublished,
+  dateModified,
+  image,
+  keywords,
+  section,
+}: ArticleSchemaInput): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline,
+    description,
+    url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    datePublished,
+    dateModified: dateModified ?? datePublished,
+    ...(image ? { image: [image] } : {}),
+    ...(section ? { articleSection: section } : {}),
+    ...(keywords?.length ? { keywords: keywords.join(", ") } : {}),
+    author: {
+      "@type": "Organization",
+      name: "Maskit",
+      url: "https://maskit.space",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Maskit",
+      url: "https://maskit.space",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://maskit.space/icon.png",
+      },
+    },
   };
 }
 

@@ -10,6 +10,7 @@ interface OgCardOptions {
   heading: string;
   description: string;
   chips: readonly string[];
+  headingSize?: number;
 }
 
 /** Shared OpenGraph/Twitter card generator for Maskit landing routes. */
@@ -18,6 +19,7 @@ export function renderMaskitOgCard({
   heading,
   description,
   chips,
+  headingSize = 72,
 }: OgCardOptions): ImageResponse {
   return new ImageResponse(
     (
@@ -88,9 +90,9 @@ export function renderMaskitOgCard({
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div
             style={{
-              fontSize: 72,
+              fontSize: headingSize,
               fontWeight: 700,
-              lineHeight: 1.06,
+              lineHeight: 1.08,
               letterSpacing: "-0.03em",
               color: "#161D2F",
             }}
