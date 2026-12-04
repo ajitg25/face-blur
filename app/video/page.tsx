@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 
-import { createWebAppSchema, JsonLd } from "@/components/seo/JsonLd";
+import {
+  createBreadcrumbSchema,
+  createFaqSchema,
+  createWebAppSchema,
+  JsonLd,
+} from "@/components/seo/JsonLd";
 import { VideoMaskingApp } from "@/components/video/VideoMaskingApp";
+import { VIDEO_FAQS } from "@/lib/faq-data";
 
 const VIDEO_TITLE = "Blur Faces in Video Online Free";
 const VIDEO_DESCRIPTION =
@@ -31,12 +37,26 @@ const VIDEO_SCHEMA = createWebAppSchema({
   url: "https://maskit.space/video",
   browserRequirements: "Requires JavaScript, WebAssembly, and WebCodecs",
   description: VIDEO_DESCRIPTION,
+  featureList: [
+    "Local frame-by-frame face detection and per-person tracking",
+    "Per-person blur, pixelation, emoji cover, and solid rectangle masking",
+    "Browser-side MP4 and WebM export with original audio preserved",
+  ],
 });
+
+const VIDEO_FAQ_SCHEMA = createFaqSchema(VIDEO_FAQS);
+
+const VIDEO_BREADCRUMB_SCHEMA = createBreadcrumbSchema([
+  { name: "Home", item: "https://maskit.space" },
+  { name: "Video Face Masking", item: "https://maskit.space/video" },
+]);
 
 export default function VideoPage() {
   return (
     <>
       <JsonLd data={VIDEO_SCHEMA} />
+      <JsonLd data={VIDEO_FAQ_SCHEMA} />
+      <JsonLd data={VIDEO_BREADCRUMB_SCHEMA} />
       <VideoMaskingApp />
     </>
   );

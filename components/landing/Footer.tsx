@@ -16,7 +16,10 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-6">
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap items-center justify-center gap-6"
+        >
           <Link
             href="/video"
             className="transition-colors hover:text-foreground"
@@ -41,6 +44,12 @@ export function Footer() {
           >
             Privacy
           </Link>
+          <Link
+            href="/#faq"
+            className="transition-colors hover:text-foreground"
+          >
+            FAQ
+          </Link>
           <a
             href="https://x.com/unfiltered_ajit"
             target="_blank"
@@ -50,7 +59,7 @@ export function Footer() {
             <span>Support:</span>
             <span className="font-medium text-foreground">@unfiltered_ajit</span>
           </a>
-        </div>
+        </nav>
       </div>
     </footer>
   );

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { ArrowLeft, Film, ShieldCheck, Sparkles, Video } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { FaqSection } from "@/components/landing/Faq";
 import { Footer } from "@/components/landing/Footer";
 import { Navbar } from "@/components/landing/Navbar";
 import { VideoEditorLayout } from "@/components/video/VideoEditorLayout";
 import { VideoUploadZone } from "@/components/video/VideoUploadZone";
+import { VIDEO_FAQS } from "@/lib/faq-data";
 import { disposeVideoFaceDetector } from "@/lib/video-face-detection";
 import { useVideoStore } from "@/store/video-store";
 
@@ -42,7 +44,7 @@ export function VideoMaskingApp() {
   }, []);
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence initial={false} mode="wait">
       {isEditorActive ? (
         <motion.div
           key="video-editor"
@@ -57,7 +59,6 @@ export function VideoMaskingApp() {
       ) : (
         <motion.div
           key="video-landing"
-          initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
@@ -65,7 +66,8 @@ export function VideoMaskingApp() {
         >
           <Navbar />
 
-          <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
+          <main className="flex-1">
+            <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
             <div className="mb-6 flex items-center gap-3">
               <Link
                 href="/"
@@ -122,6 +124,14 @@ export function VideoMaskingApp() {
                 </p>
               </div>
             </div>
+            </div>
+
+            <FaqSection
+              id="video-faq"
+              title="Video face masking FAQ"
+              subtitle="How per-person frame tracking, original audio preservation, and local WebCodecs export work."
+              items={VIDEO_FAQS}
+            />
           </main>
 
           <Footer />

@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/#features", label: "Features" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#privacy", label: "Privacy" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Navbar() {
@@ -23,7 +24,10 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1.5 md:flex">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-1.5 md:flex"
+        >
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}

@@ -1,5 +1,11 @@
 import { MaskitApp } from "@/components/maskit-app";
-import { createWebAppSchema, JsonLd } from "@/components/seo/JsonLd";
+import {
+  createFaqSchema,
+  createHowToSchema,
+  createWebAppSchema,
+  JsonLd,
+} from "@/components/seo/JsonLd";
+import { HOME_FAQS, HOME_HOWTO_STEPS } from "@/lib/faq-data";
 
 const HOME_SCHEMA = createWebAppSchema({
   name: "Maskit",
@@ -16,10 +22,22 @@ const HOME_SCHEMA = createWebAppSchema({
   ],
 });
 
+const HOME_FAQ_SCHEMA = createFaqSchema(HOME_FAQS);
+
+const HOME_HOWTO_SCHEMA = createHowToSchema({
+  name: "How to blur or mask faces in photos and videos privately",
+  description:
+    "Detect and mask faces automatically in your browser without uploading files to any server.",
+  url: "https://maskit.space/#how-it-works",
+  steps: HOME_HOWTO_STEPS,
+});
+
 export default function Home() {
   return (
     <>
       <JsonLd data={HOME_SCHEMA} />
+      <JsonLd data={HOME_FAQ_SCHEMA} />
+      <JsonLd data={HOME_HOWTO_SCHEMA} />
       <MaskitApp />
     </>
   );
