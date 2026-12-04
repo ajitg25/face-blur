@@ -118,9 +118,9 @@ export function FaceSelector() {
           <div className="grid grid-cols-3 gap-1">
             {(
               [
-                { label: "Sensitive", value: 0.42 },
-                { label: "Balanced", value: 0.55 },
-                { label: "Strict", value: 0.72 },
+                { label: "Sensitive", value: 0.45 },
+                { label: "Balanced", value: 0.7 },
+                { label: "Strict", value: 0.8 },
               ] as const
             ).map((preset) => {
               const active = Math.abs(minFaceConfidence - preset.value) < 0.02;

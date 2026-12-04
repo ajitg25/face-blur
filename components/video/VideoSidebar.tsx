@@ -195,9 +195,9 @@ export function VideoSidebar() {
           <div className="grid grid-cols-3 gap-1">
             {(
               [
-                { label: "Sensitive", value: 0.48 },
-                { label: "Balanced", value: 0.62 },
-                { label: "Strict", value: 0.75 },
+                { label: "Sensitive", value: 0.5 },
+                { label: "Balanced", value: 0.7 },
+                { label: "Strict", value: 0.8 },
               ] as const
             ).map((preset) => {
               const active = Math.abs(minFaceConfidence - preset.value) < 0.02;

@@ -15,7 +15,7 @@ import type {
   TrackingInterval,
 } from "@/types/video";
 
-export const DEFAULT_MIN_FACE_CONFIDENCE = 0.62;
+export const DEFAULT_MIN_FACE_CONFIDENCE = 0.7;
 
 const MAX_SHORT_OCCLUSION_GAP_S = 0.85;
 const MAX_ACTIVE_TRACK_GAP_S = 1.25;
