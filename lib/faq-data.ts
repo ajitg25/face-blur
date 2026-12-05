@@ -52,6 +52,11 @@ export const VIDEO_FAQS: readonly FaqEntry[] = [
       "Yes. Maskit preserves synchronized audio alongside the masked video stream when exporting locally.",
   },
   {
+    question: "What video formats and codecs are supported?",
+    answer:
+      "Maskit supports MP4, MOV, WebM, MKV, M4V, and TS videos encoded with H.264, HEVC (H.265), VP9, VP8, or AV1, depending on your browser and device codec support, and exports MP4 or WebM with original audio preserved.",
+  },
+  {
     question: "Can I fix missed frames or change masks per person?",
     answer:
       "Yes. You can assign different styles per detected track, toggle individual people on or off, and adjust edge frames directly in the timeline before exporting.",

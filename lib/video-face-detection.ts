@@ -331,9 +331,28 @@ async function* iterateVideoElementFrames(
   video.src = videoUrl;
 
   await new Promise<void>((resolve, reject) => {
-    video.onloadeddata = () => resolve();
-    video.onerror = () =>
+    const cleanup = () => {
+      video.onloadeddata = null;
+      video.onerror = null;
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(new DOMException("Detection canceled", "AbortError"));
+    };
+    video.onloadeddata = () => {
+      cleanup();
+      resolve();
+    };
+    video.onerror = () => {
+      cleanup();
       reject(new Error("Could not decode video frames for face detection."));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    if (video.readyState >= 2) {
+      cleanup();
+      resolve();
+    }
   });
 
   const canvas = document.createElement("canvas");
@@ -346,14 +365,33 @@ async function* iterateVideoElementFrames(
     for (const ts of timestamps) {
       if (signal?.aborted) break;
 
-      await new Promise<void>((resolve) => {
-        const onSeeked = () => {
-          video.removeEventListener("seeked", onSeeked);
-          resolve();
-        };
-        video.addEventListener("seeked", onSeeked, { once: true });
-        video.currentTime = ts;
-      });
+      if (Math.abs(video.currentTime - ts) >= 0.001) {
+        await new Promise<void>((resolve, reject) => {
+          const cleanup = () => {
+            video.removeEventListener("seeked", onSeeked);
+            video.removeEventListener("error", onError);
+            signal?.removeEventListener("abort", onAbort);
+          };
+          const onSeeked = () => {
+            cleanup();
+            resolve();
+          };
+          const onError = () => {
+            cleanup();
+            reject(
+              new Error("Could not decode video frames for face detection.")
+            );
+          };
+          const onAbort = () => {
+            cleanup();
+            resolve();
+          };
+          video.addEventListener("seeked", onSeeked, { once: true });
+          video.addEventListener("error", onError, { once: true });
+          signal?.addEventListener("abort", onAbort, { once: true });
+          video.currentTime = ts;
+        });
+      }
 
       if (signal?.aborted) break;
       ctx.clearRect(0, 0, width, height);

@@ -25,6 +25,7 @@ import { formatDimensions } from "@/lib/image-utils";
 import {
   ACCEPTED_VIDEO_ACCEPT_ATTR,
   formatDuration,
+  formatVideoCodecLabel,
 } from "@/lib/video-utils";
 import { useVideoStore } from "@/store/video-store";
 
@@ -117,6 +118,11 @@ export function VideoEditorHeader({
             <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
               {formatDuration(metadata.duration)}
             </span>
+            {formatVideoCodecLabel(metadata.codec) ? (
+              <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                {formatVideoCodecLabel(metadata.codec)}
+              </span>
+            ) : null}
           </div>
         ) : null}
       </div>

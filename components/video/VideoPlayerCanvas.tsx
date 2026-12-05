@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { renderFrameWithFaceMasks } from "@/lib/image-processing";
+import { MediabunnyFallbackPlayer } from "@/lib/mediabunny-player";
 import { getPersonObservationAtTime } from "@/lib/video-tracking";
 import {
   createCanvasFaceThumbnail,
@@ -48,8 +49,10 @@ export function VideoPlayerCanvas() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const thumbCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fallbackPlayerRef = useRef<MediabunnyFallbackPlayer | null>(null);
   const lastVideoReportedTimeRef = useRef<number>(0);
 
+  const file = useVideoStore((s) => s.file);
   const videoUrl = useVideoStore((s) => s.videoUrl);
   const metadata = useVideoStore((s) => s.metadata);
   const people = useVideoStore((s) => s.people);
@@ -120,52 +123,128 @@ export function VideoPlayerCanvas() {
     return () => document.removeEventListener("fullscreenchange", handleFsChange);
   }, []);
 
+  const isFallbackPlayback = Boolean(
+    metadata && metadata.nativePlayable === false && file
+  );
+
+  const drawFrameFromSource = useCallback(
+    (source: HTMLVideoElement | HTMLCanvasElement, frameTime: number) => {
+      const canvas = canvasRef.current;
+      const meta = useVideoStore.getState().metadata;
+      if (!canvas || !meta) return;
+      if (stageSize.width <= 0 || stageSize.height <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxPreviewWidth = 1440;
+      const rawTargetW = Math.round(stageSize.width * dpr);
+      const scaleDown =
+        rawTargetW > maxPreviewWidth ? maxPreviewWidth / rawTargetW : 1;
+      const targetW = Math.max(2, Math.round(rawTargetW * scaleDown));
+      const targetH = Math.max(
+        2,
+        Math.round(stageSize.height * dpr * scaleDown)
+      );
+
+      const state = useVideoStore.getState();
+      const masks = state.showBefore
+        ? []
+        : state.people.flatMap((person) => {
+            if (!person.selected) return [];
+            const obs = getPersonObservationAtTime(person, frameTime);
+            if (!obs) return [];
+            return [
+              {
+                box: obs.box,
+                effect: person.maskConfig.effect,
+                intensity: person.maskConfig.intensity,
+                solidColor: person.maskConfig.solidColor,
+                emoji: person.maskConfig.emoji,
+              },
+            ];
+          });
+
+      renderFrameWithFaceMasks(
+        canvas,
+        source,
+        meta.width,
+        meta.height,
+        masks,
+        targetW,
+        targetH
+      );
+    },
+    [stageSize.height, stageSize.width]
+  );
+
   // Draw the current video frame + active masks into the preview canvas
   const drawCurrentFrame = useCallback(() => {
+    if (isFallbackPlayback) {
+      const player = fallbackPlayerRef.current;
+      const frameCanvas = player?.getCurrentCanvas();
+      if (!player || !frameCanvas) return;
+      drawFrameFromSource(frameCanvas, player.getCurrentTime());
+      return;
+    }
+
     const video = videoRef.current;
-    const canvas = canvasRef.current;
-    const meta = useVideoStore.getState().metadata;
-    if (!video || !canvas || !meta || video.readyState < 2) return;
-    if (stageSize.width <= 0 || stageSize.height <= 0) return;
+    if (!video || video.readyState < 2) return;
+    drawFrameFromSource(video, video.currentTime);
+  }, [drawFrameFromSource, isFallbackPlayback]);
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const maxPreviewWidth = 1440;
-    const rawTargetW = Math.round(stageSize.width * dpr);
-    const scaleDown =
-      rawTargetW > maxPreviewWidth ? maxPreviewWidth / rawTargetW : 1;
-    const targetW = Math.max(2, Math.round(rawTargetW * scaleDown));
-    const targetH = Math.max(2, Math.round(stageSize.height * dpr * scaleDown));
+  // Initialize Mediabunny/WebCodecs fallback player when <video> cannot decode natively
+  useEffect(() => {
+    if (!isFallbackPlayback || !file) {
+      fallbackPlayerRef.current?.dispose();
+      fallbackPlayerRef.current = null;
+      return;
+    }
 
-    const state = useVideoStore.getState();
-    const frameTime = video.currentTime;
+    const player = new MediabunnyFallbackPlayer(file, {
+      onFrame: (frameCanvas, timestamp) => {
+        drawFrameFromSource(frameCanvas, timestamp);
+      },
+      onTimeUpdate: (now) => {
+        lastVideoReportedTimeRef.current = now;
+        setRenderTickTime(now);
+        if (Math.abs(useVideoStore.getState().currentTime - now) >= 0.05) {
+          setCurrentTime(now);
+        }
+      },
+      onEnded: () => {
+        setIsPlaying(false);
+        const dur = useVideoStore.getState().metadata?.duration;
+        if (dur) {
+          lastVideoReportedTimeRef.current = dur;
+          setCurrentTime(dur);
+        }
+      },
+    });
+    fallbackPlayerRef.current = player;
 
-    const masks = state.showBefore
-      ? []
-      : state.people.flatMap((person) => {
-          if (!person.selected) return [];
-          const obs = getPersonObservationAtTime(person, frameTime);
-          if (!obs) return [];
-          return [
-            {
-              box: obs.box,
-              effect: person.maskConfig.effect,
-              intensity: person.maskConfig.intensity,
-              solidColor: person.maskConfig.solidColor,
-              emoji: person.maskConfig.emoji,
-            },
-          ];
-        });
+    const initialTime = useVideoStore.getState().currentTime;
+    void player.ready().then(() => {
+      if (fallbackPlayerRef.current !== player) return;
+      if (initialTime > 0) {
+        void player.seek(initialTime);
+      } else {
+        drawCurrentFrame();
+      }
+    });
 
-    renderFrameWithFaceMasks(
-      canvas,
-      video,
-      meta.width,
-      meta.height,
-      masks,
-      targetW,
-      targetH
-    );
-  }, [stageSize.height, stageSize.width]);
+    return () => {
+      if (fallbackPlayerRef.current === player) {
+        fallbackPlayerRef.current = null;
+      }
+      player.dispose();
+    };
+  }, [
+    drawCurrentFrame,
+    drawFrameFromSource,
+    file,
+    isFallbackPlayback,
+    setCurrentTime,
+    setIsPlaying,
+  ]);
 
   // Re-draw whenever store state (masks/people/before-after/time) changes while paused
   useEffect(() => {
@@ -179,16 +258,44 @@ export function VideoPlayerCanvas() {
     stageSize.height,
   ]);
 
-  // Sync store `playbackRate` & mute state to <video>
+  // Sync store `playbackRate` & mute state to <video> or fallback player
   useEffect(() => {
+    if (isFallbackPlayback) {
+      const player = fallbackPlayerRef.current;
+      if (!player) return;
+      player.setPlaybackRate(playbackRate);
+      player.setMuted(isMuted);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     video.playbackRate = playbackRate;
     video.muted = isMuted;
-  }, [playbackRate, isMuted]);
+  }, [isFallbackPlayback, playbackRate, isMuted]);
 
-  // Sync store `isPlaying` to <video>
+  // Sync store `isPlaying` to <video> or fallback player
   useEffect(() => {
+    if (isFallbackPlayback) {
+      const player = fallbackPlayerRef.current;
+      if (!player) return;
+      if (isPlaying) {
+        let startAt = player.getCurrentTime();
+        if (
+          metadata &&
+          startAt >= Math.max(0, metadata.duration - 0.05)
+        ) {
+          startAt = 0;
+          lastVideoReportedTimeRef.current = 0;
+          setCurrentTime(0);
+        }
+        player.play(startAt);
+      } else {
+        player.pause();
+        drawCurrentFrame();
+      }
+      return;
+    }
+
     const video = videoRef.current;
     if (!video) return;
 
@@ -213,10 +320,31 @@ export function VideoPlayerCanvas() {
       }
       drawCurrentFrame();
     }
-  }, [drawCurrentFrame, isPlaying, metadata, setCurrentTime, setIsPlaying]);
+  }, [
+    drawCurrentFrame,
+    isFallbackPlayback,
+    isPlaying,
+    metadata,
+    setCurrentTime,
+    setIsPlaying,
+  ]);
 
-  // Sync external seeks from store `currentTime` to <video>
+  // Sync external seeks from store `currentTime` to <video> or fallback player
   useEffect(() => {
+    if (isFallbackPlayback) {
+      const player = fallbackPlayerRef.current;
+      if (!player) return;
+      if (
+        Math.abs(currentTime - lastVideoReportedTimeRef.current) > 0.02 ||
+        Math.abs(player.getCurrentTime() - currentTime) > 0.08
+      ) {
+        lastVideoReportedTimeRef.current = currentTime;
+        setRenderTickTime(currentTime);
+        void player.seek(currentTime);
+      }
+      return;
+    }
+
     const video = videoRef.current;
     if (!video) return;
     if (
@@ -229,10 +357,11 @@ export function VideoPlayerCanvas() {
       lastVideoReportedTimeRef.current = currentTime;
       setRenderTickTime(currentTime);
     }
-  }, [currentTime]);
+  }, [currentTime, isFallbackPlayback]);
 
   // Frame loop during playback (uses requestVideoFrameCallback if available)
   useEffect(() => {
+    if (isFallbackPlayback) return;
     const video = videoRef.current;
     if (!video || !isPlaying) return;
 
@@ -277,7 +406,7 @@ export function VideoPlayerCanvas() {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [drawCurrentFrame, isPlaying, setCurrentTime]);
+  }, [drawCurrentFrame, isFallbackPlayback, isPlaying, setCurrentTime]);
 
   // Keyboard shortcuts (Space: play/pause, Left/Right: -1s/+1s)
   useEffect(() => {
@@ -330,7 +459,9 @@ export function VideoPlayerCanvas() {
 
   const handleSeekRelative = (delta: number) => {
     if (!metadata) return;
-    const base = videoRef.current?.currentTime ?? currentTime;
+    const base = isFallbackPlayback
+      ? (fallbackPlayerRef.current?.getCurrentTime() ?? currentTime)
+      : (videoRef.current?.currentTime ?? currentTime);
     const next = Math.min(metadata.duration, Math.max(0, base + delta));
     setCurrentTime(next);
   };
@@ -391,8 +522,14 @@ export function VideoPlayerCanvas() {
 
     // Extract crop thumbnail from unmasked current video frame
     let thumbnail = "";
-    const video = videoRef.current;
-    if (video && video.readyState >= 2) {
+    const frameSource: HTMLVideoElement | HTMLCanvasElement | null =
+      isFallbackPlayback
+        ? (fallbackPlayerRef.current?.getCurrentCanvas() ?? null)
+        : videoRef.current && videoRef.current.readyState >= 2
+          ? videoRef.current
+          : null;
+
+    if (frameSource) {
       let thumbCanvas = thumbCanvasRef.current;
       if (!thumbCanvas) {
         thumbCanvas = document.createElement("canvas");
@@ -402,7 +539,7 @@ export function VideoPlayerCanvas() {
       thumbCanvas.height = metadata.height;
       const ctx = thumbCanvas.getContext("2d");
       if (ctx) {
-        ctx.drawImage(video, 0, 0, metadata.width, metadata.height);
+        ctx.drawImage(frameSource, 0, 0, metadata.width, metadata.height);
         thumbnail = createCanvasFaceThumbnail(
           thumbCanvas,
           metadata.width,
@@ -412,7 +549,9 @@ export function VideoPlayerCanvas() {
       }
     }
 
-    const timestamp = video?.currentTime ?? currentTime;
+    const timestamp = isFallbackPlayback
+      ? (fallbackPlayerRef.current?.getCurrentTime() ?? currentTime)
+      : (videoRef.current?.currentTime ?? currentTime);
     const mode = manualMode === "fix-active" ? "fix-active" : "new-person";
     addManualObservation(box, timestamp, thumbnail, mode);
     toast.success(
@@ -546,32 +685,35 @@ export function VideoPlayerCanvas() {
           onPointerUp={handleStagePointerUp}
         >
           {/* Hidden/underlying synced media element driving decoding and audio */}
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            playsInline
-            preload="auto"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
-            onLoadedData={() => {
-              if (videoRef.current) {
-                videoRef.current.currentTime = useVideoStore.getState().currentTime;
-              }
-              drawCurrentFrame();
-            }}
-            onSeeked={() => {
-              drawCurrentFrame();
-              if (videoRef.current) {
-                setRenderTickTime(videoRef.current.currentTime);
-              }
-            }}
-            onEnded={() => {
-              setIsPlaying(false);
-              if (metadata) {
-                lastVideoReportedTimeRef.current = metadata.duration;
-                setCurrentTime(metadata.duration);
-              }
-            }}
-          />
+          {!isFallbackPlayback ? (
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              playsInline
+              preload="auto"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+              onLoadedData={() => {
+                if (videoRef.current) {
+                  videoRef.current.currentTime =
+                    useVideoStore.getState().currentTime;
+                }
+                drawCurrentFrame();
+              }}
+              onSeeked={() => {
+                drawCurrentFrame();
+                if (videoRef.current) {
+                  setRenderTickTime(videoRef.current.currentTime);
+                }
+              }}
+              onEnded={() => {
+                setIsPlaying(false);
+                if (metadata) {
+                  lastVideoReportedTimeRef.current = metadata.duration;
+                  setCurrentTime(metadata.duration);
+                }
+              }}
+            />
+          ) : null}
 
           {/* Live rendered frame (raw in Before mode, masked in After mode) */}
           <canvas

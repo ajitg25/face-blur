@@ -31,6 +31,14 @@ export interface VideoMetadata {
   width: number;
   height: number;
   hasAudio: boolean;
+  /** Video codec detected by Mediabunny (e.g. "avc", "hevc", "vp9", "av1", "vp8", "prores"). */
+  codec?: string | null;
+  /** Container format name detected by Mediabunny (e.g. "MP4", "QuickTime File Format", "Matroska"). */
+  container?: string | null;
+  /** Whether the browser <video> element can decode and play this file natively. */
+  nativePlayable?: boolean;
+  /** Whether WebCodecs (via Mediabunny) can decode the primary video track. */
+  webCodecsDecodable?: boolean;
 }
 
 /** Per-person masking configuration applied across the person's track. */

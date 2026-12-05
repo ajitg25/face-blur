@@ -11,7 +11,7 @@ import { VIDEO_FAQS } from "@/lib/faq-data";
 
 const VIDEO_TITLE = "Blur Faces in Video Online Free";
 const VIDEO_DESCRIPTION =
-  "Detect, track, and blur, pixelate, or cover faces with emojis in MP4 and WebM videos locally in your browser with original audio preserved.";
+  "Detect, track, and blur, pixelate, or cover faces with emojis in MP4, MOV, WebM, and MKV videos (including HEVC) locally in your browser with original audio preserved.";
 
 export const metadata: Metadata = {
   title: VIDEO_TITLE,

@@ -178,7 +178,7 @@ export function VideoUploadZone({
           <p className="text-[15px] text-muted-foreground">
             {isBusy && selectedInfo
               ? `${selectedInfo.name} (${formatFileSize(selectedInfo.size)})`
-              : "or click to browse (MP4 or WebM)"}
+              : "or click to browse (MP4, MOV, WebM, MKV — H.264 & HEVC)"}
           </p>
         </div>
 

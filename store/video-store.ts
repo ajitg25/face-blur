@@ -566,6 +566,12 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
       people,
       format,
       originalFilename: metadata.name,
+      duration: metadata.duration,
+      width: metadata.width,
+      height: metadata.height,
+      hasAudio: metadata.hasAudio,
+      codec: metadata.codec,
+      nativePlayable: metadata.nativePlayable,
       onProgress: (progress) => {
         if (get().exportStatus === "exporting") {
           set({ exportProgress: progress });
