@@ -85,6 +85,9 @@ export function ImageCanvas() {
   const setFaceEmojiScale = useEditorStore((s) => s.setFaceEmojiScale);
   const setFaceEmojiOffset = useEditorStore((s) => s.setFaceEmojiOffset);
   const resetFaceEmoji = useEditorStore((s) => s.resetFaceEmoji);
+  const exportStatus = useEditorStore((s) => s.exportStatus);
+  const setExportStatus = useEditorStore((s) => s.setExportStatus);
+  const clearSession = useEditorStore((s) => s.clearSession);
   const emojiTargetId = useEditorStore((s) => s.emojiTargetId);
   const setEmojiTarget = useEditorStore((s) => s.setEmojiTarget);
   const setActiveFace = useEditorStore((s) => s.setActiveFace);
@@ -457,6 +460,28 @@ export function ImageCanvas() {
             >
               <X className="mr-0.5 size-3" />
               Cancel
+            </button>
+          </div>
+        ) : null}
+
+        {exportStatus === "success" ? (
+          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-background/95 py-1 pr-1.5 pl-3.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
+            <span>Downloaded ✓</span>
+            <button
+              type="button"
+              onClick={clearSession}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus className="size-3" />
+              Edit new photo
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportStatus("idle")}
+              aria-label="Dismiss"
+              className="inline-flex rounded-full p-1 text-muted-foreground hover:bg-muted"
+            >
+              <X className="size-3" />
             </button>
           </div>
         ) : null}

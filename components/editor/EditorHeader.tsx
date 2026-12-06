@@ -183,7 +183,8 @@ export function EditorHeader({
           ) : (
             <ImagePlus className="size-3.5" />
           )}
-          <span className="hidden xs:inline sm:inline">New image</span>
+          <span className="sm:hidden">New</span>
+          <span className="hidden sm:inline">New image</span>
         </Button>
 
         <Button
