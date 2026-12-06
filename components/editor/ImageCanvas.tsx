@@ -521,10 +521,32 @@ export function ImageCanvas() {
                 const isSelected = selectedSet.has(face.id);
                 const isActive = activeFaceId === face.id;
 
-                const left = face.box.x * effectiveScale;
-                const top = face.box.y * effectiveScale;
-                const width = face.box.width * effectiveScale;
-                const height = face.box.height * effectiveScale;
+                let left = face.box.x * effectiveScale;
+                let top = face.box.y * effectiveScale;
+                let width = face.box.width * effectiveScale;
+                let height = face.box.height * effectiveScale;
+
+                // Once the emoji is moved/resized, the box follows it so it
+                // can always be grabbed again.
+                if (
+                  isSelected &&
+                  effectType === "emoji" &&
+                  (face.emojiOffset || (face.emojiScale ?? 1) !== 1)
+                ) {
+                  const strength = Math.max(0.05, Math.min(1, blurIntensity / 100));
+                  const side =
+                    Math.max(face.box.width, face.box.height) *
+                    (0.9 + strength * 0.65) *
+                    (face.emojiScale ?? 1);
+                  const cx =
+                    face.box.x + face.box.width / 2 + (face.emojiOffset?.x ?? 0);
+                  const cy =
+                    face.box.y + face.box.height / 2 + (face.emojiOffset?.y ?? 0);
+                  left = (cx - side / 2) * effectiveScale;
+                  top = (cy - side / 2) * effectiveScale;
+                  width = side * effectiveScale;
+                  height = side * effectiveScale;
+                }
 
                 const canAdjust =
                   isSelected && effectType === "emoji" && !isDrawingMode;
@@ -561,11 +583,17 @@ export function ImageCanvas() {
                   const dy = event.clientY - drag.startY;
                   if (!drag.moved && Math.hypot(dx, dy) < 5) return;
                   drag.moved = true;
-                  setFaceEmojiOffset(
-                    drag.faceId,
-                    drag.originX + dx / effectiveScale,
-                    drag.originY + dy / effectiveScale
+                  const cx0 = face.box.x + face.box.width / 2;
+                  const cy0 = face.box.y + face.box.height / 2;
+                  const nx = Math.min(
+                    naturalWidth - cx0,
+                    Math.max(-cx0, drag.originX + dx / effectiveScale)
                   );
+                  const ny = Math.min(
+                    naturalHeight - cy0,
+                    Math.max(-cy0, drag.originY + dy / effectiveScale)
+                  );
+                  setFaceEmojiOffset(drag.faceId, nx, ny);
                 };
                 const onPointerUp = (
                   event: ReactPointerEvent<HTMLButtonElement>
@@ -670,6 +698,21 @@ export function ImageCanvas() {
                             className="inline-flex size-4 cursor-pointer items-center justify-center rounded bg-white/25 hover:bg-white/40"
                           >
                             <Plus className="size-2.5" />
+                          </span>
+                          <span
+                            role="button"
+                            aria-label="Remove emoji from this face"
+                            title="Remove emoji (face stays visible)"
+                            onPointerDown={stop}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              resetFaceEmoji(face.id);
+                              toggleFace(face.id);
+                              setEmojiTarget(null);
+                            }}
+                            className="inline-flex size-4 cursor-pointer items-center justify-center rounded bg-white/25 hover:bg-white/40"
+                          >
+                            <X className="size-2.5" />
                           </span>
                           {adjusted ? (
                             <span
