@@ -20,6 +20,14 @@ export function BlurControls() {
   const setBlurIntensity = useEditorStore((s) => s.setBlurIntensity);
   const setSolidColor = useEditorStore((s) => s.setSolidColor);
   const setFaceEmoji = useEditorStore((s) => s.setFaceEmoji);
+  const emojiTargetId = useEditorStore((s) => s.emojiTargetId);
+  const detectedFaces = useEditorStore((s) => s.detectedFaces);
+  const setFaceEmojiScale = useEditorStore((s) => s.setFaceEmojiScale);
+  const resetFaceEmoji = useEditorStore((s) => s.resetFaceEmoji);
+  const setEmojiTarget = useEditorStore((s) => s.setEmojiTarget);
+
+  const targetIndex = detectedFaces.findIndex((f) => f.id === emojiTargetId);
+  const targetFace = targetIndex >= 0 ? detectedFaces[targetIndex] : null;
 
   const isSolid = effectType === "solid";
   const isEmoji = effectType === "emoji";
@@ -28,7 +36,7 @@ export function BlurControls() {
     effectType === "pixelate"
       ? "Block size"
       : isEmoji
-        ? "Emoji size"
+        ? "All emojis size"
         : "Blur strength";
 
   return (
@@ -100,6 +108,48 @@ export function BlurControls() {
                 </button>
               );
             })}
+          </div>
+        </div>
+      ) : null}
+
+      {isEmoji && targetFace ? (
+        <div className="space-y-2.5 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs font-semibold text-foreground">
+              Face {targetIndex + 1} emoji size
+            </Label>
+            <span className="font-mono text-xs font-medium text-foreground tabular-nums">
+              {Math.round((targetFace.emojiScale ?? 1) * 100)}%
+            </span>
+          </div>
+          <Slider
+            min={40}
+            max={400}
+            step={1}
+            value={[Math.round((targetFace.emojiScale ?? 1) * 100)]}
+            onValueChange={(value) => {
+              const next = Array.isArray(value) ? value[0] : value;
+              if (typeof next === "number") {
+                setFaceEmojiScale(targetFace.id, next / 100);
+              }
+            }}
+            aria-label={`Face ${targetIndex + 1} emoji size`}
+          />
+          <div className="flex gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => resetFaceEmoji(targetFace.id)}
+              className="rounded-md border border-border bg-background px-2 py-1 hover:bg-muted"
+            >
+              Reset this emoji
+            </button>
+            <button
+              type="button"
+              onClick={() => setEmojiTarget(null)}
+              className="rounded-md border border-border bg-background px-2 py-1 hover:bg-muted"
+            >
+              Done
+            </button>
           </div>
         </div>
       ) : null}

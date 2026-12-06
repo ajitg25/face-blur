@@ -18,10 +18,16 @@ export interface DetectedFace {
   thumbnail: string;
   /** True when the face box was drawn manually by the user. */
   isManual?: boolean;
+  /** User-adjusted emoji size multiplier (1 = default). */
+  emojiScale?: number;
+  /** User-adjusted emoji offset from the face center, in source pixels. */
+  emojiOffset?: { x: number; y: number };
 }
 
 /** The subset of a face consumed by the image-processing pipeline. */
 export interface FaceRegion {
   id: string;
   box: FaceBox;
+  emojiScale?: number;
+  emojiOffset?: { x: number; y: number };
 }

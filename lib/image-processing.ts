@@ -21,6 +21,10 @@ export interface FaceMaskItem {
   intensity: number;
   solidColor?: string;
   emoji?: string;
+  /** Per-face emoji size multiplier (1 = default). */
+  emojiScale?: number;
+  /** Per-face emoji offset from the face center, in source pixels. */
+  emojiOffset?: { x: number; y: number };
 }
 
 const PAD_X_RATIO = 0.24;
@@ -375,18 +379,21 @@ function applyEmojiToRegion(
   targetCtx: CanvasRenderingContext2D,
   scaledBox: FaceBox,
   emoji: string,
-  intensity: number
+  intensity: number,
+  emojiScale = 1,
+  offsetX = 0,
+  offsetY = 0
 ): void {
   const sprite = getEmojiSprite(emoji);
   const strength = Math.max(0.05, Math.min(1, intensity / 100));
   const coverageScale = 0.9 + strength * 0.65;
   const size = Math.max(
     12,
-    Math.max(scaledBox.width, scaledBox.height) * coverageScale
+    Math.max(scaledBox.width, scaledBox.height) * coverageScale * emojiScale
   );
 
-  const centerX = scaledBox.x + scaledBox.width / 2;
-  const centerY = scaledBox.y + scaledBox.height / 2;
+  const centerX = scaledBox.x + scaledBox.width / 2 + offsetX;
+  const centerY = scaledBox.y + scaledBox.height / 2 + offsetY;
   const dx = centerX - size / 2;
   const dy = centerY - size / 2;
 
@@ -468,7 +475,10 @@ export function renderFrameWithFaceMasks(
           ctx,
           scaledBox,
           item.emoji ?? "😊",
-          item.intensity
+          item.intensity,
+          item.emojiScale ?? 1,
+          (item.emojiOffset?.x ?? 0) * scale,
+          (item.emojiOffset?.y ?? 0) * scale
         );
         break;
     }
@@ -496,6 +506,8 @@ export function renderProcessedCanvas(
     intensity: options.intensity,
     solidColor: options.solidColor,
     emoji: options.emoji,
+    emojiScale: face.emojiScale,
+    emojiOffset: face.emojiOffset,
   }));
 
   renderFrameWithFaceMasks(

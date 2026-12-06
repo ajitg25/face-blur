@@ -23,6 +23,8 @@ export const DEFAULT_IMAGE_MIN_CONFIDENCE = 0.7;
 export const MIN_ZOOM = 0.2;
 export const MAX_ZOOM = 3.0;
 export const ZOOM_STEP = 0.2;
+export const MIN_EMOJI_SCALE = 0.4;
+export const MAX_EMOJI_SCALE = 4;
 
 export interface LoadImagePayload {
   file: File;
@@ -45,6 +47,8 @@ export interface EditorState {
   selectedFaceIds: string[];
   selectedIds: string[];
   activeFaceId: string | null;
+  /** Face whose emoji is being individually adjusted. */
+  emojiTargetId: string | null;
   minFaceConfidence: number;
 
   blurIntensity: number;
@@ -76,6 +80,7 @@ export interface EditorActions {
   deselectAllFaces: () => void;
   deselectAll: () => void;
   setActiveFace: (faceId: string | null) => void;
+  setEmojiTarget: (faceId: string | null) => void;
   setMinFaceConfidence: (confidence: number) => void;
   setDrawingMode: (enabled: boolean) => void;
   toggleDrawingMode: () => void;
@@ -84,6 +89,9 @@ export interface EditorActions {
   setEffectType: (effect: BlurEffect) => void;
   setSolidColor: (color: string) => void;
   setFaceEmoji: (emoji: string) => void;
+  setFaceEmojiScale: (faceId: string, scale: number) => void;
+  setFaceEmojiOffset: (faceId: string, x: number, y: number) => void;
+  resetFaceEmoji: (faceId: string) => void;
 
   setZoomLevel: (zoom: number) => void;
   zoomIn: (currentEffectiveZoom?: number) => void;
@@ -119,6 +127,7 @@ const initialState: EditorState = {
   selectedFaceIds: [],
   selectedIds: [],
   activeFaceId: null,
+  emojiTargetId: null,
   minFaceConfidence: DEFAULT_IMAGE_MIN_CONFIDENCE,
 
   blurIntensity: DEFAULT_BLUR_INTENSITY,
@@ -168,6 +177,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       selectedFaceIds: [],
       selectedIds: [],
       activeFaceId: null,
+      emojiTargetId: null,
       zoomLevel: 1,
       zoomMode: "fit",
       showBefore: false,
@@ -270,6 +280,8 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
 
   setActiveFace: (faceId) => set({ activeFaceId: faceId }),
 
+  setEmojiTarget: (faceId) => set({ emojiTargetId: faceId }),
+
   setMinFaceConfidence: (confidence) =>
     set((state) => {
       const clamped =
@@ -358,6 +370,8 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         selectedFaceIds: nextSelected,
         selectedIds: nextSelected,
         activeFaceId: state.activeFaceId === faceId ? null : state.activeFaceId,
+        emojiTargetId:
+          state.emojiTargetId === faceId ? null : state.emojiTargetId,
       };
     }),
 
@@ -374,6 +388,36 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   setSolidColor: (color) => set({ solidColor: color }),
 
   setFaceEmoji: (emoji) => set({ faceEmoji: emoji }),
+
+  setFaceEmojiScale: (faceId, scale) =>
+    set((state) => {
+      const clamped = Math.min(
+        MAX_EMOJI_SCALE,
+        Math.max(MIN_EMOJI_SCALE, scale)
+      );
+      const nextFaces = state.detectedFaces.map((f) =>
+        f.id === faceId ? { ...f, emojiScale: clamped } : f
+      );
+      return { detectedFaces: nextFaces, faces: nextFaces };
+    }),
+
+  setFaceEmojiOffset: (faceId, x, y) =>
+    set((state) => {
+      const nextFaces = state.detectedFaces.map((f) =>
+        f.id === faceId ? { ...f, emojiOffset: { x, y } } : f
+      );
+      return { detectedFaces: nextFaces, faces: nextFaces };
+    }),
+
+  resetFaceEmoji: (faceId) =>
+    set((state) => {
+      const nextFaces = state.detectedFaces.map((f) =>
+        f.id === faceId
+          ? { ...f, emojiScale: undefined, emojiOffset: undefined }
+          : f
+      );
+      return { detectedFaces: nextFaces, faces: nextFaces };
+    }),
 
   setZoomLevel: (zoom) =>
     set({
@@ -445,7 +489,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     try {
       const selectedFaces = detectedFaces
         .filter((f) => selectedFaceIds.includes(f.id))
-        .map((f) => ({ id: f.id, box: f.box }));
+        .map((f) => ({ id: f.id, box: f.box, emojiScale: f.emojiScale, emojiOffset: f.emojiOffset }));
 
       await exportProcessedImage(
         imageElement,
