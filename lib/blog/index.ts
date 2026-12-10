@@ -3,7 +3,7 @@ import type { BlogCategory, BlogPost } from "./types";
 
 export type { BlogBlock, BlogCategory, BlogCta, BlogPost } from "./types";
 
-export const SITE_URL = "https://maskit.space";
+export { SITE_URL } from "@/lib/site";
 
 /** Returns all blog posts sorted newest first. */
 export function getAllBlogPosts(): BlogPost[] {

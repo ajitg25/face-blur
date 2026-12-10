@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,6 +24,7 @@ import {
   getRelatedBlogPosts,
   SITE_URL,
 } from "@/lib/blog";
+import type { BlogPost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -72,33 +72,7 @@ export async function generateMetadata({
   };
 }
 
-function BlogArticleSkeleton() {
-  return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="max-w-3xl space-y-4">
-        <div className="h-5 w-48 animate-pulse rounded bg-muted" />
-        <div className="h-11 w-full animate-pulse rounded-lg bg-muted" />
-        <div className="h-6 w-5/6 animate-pulse rounded bg-muted" />
-      </div>
-      <div className="mt-12 max-w-3xl space-y-4">
-        <div className="h-4 w-full animate-pulse rounded bg-muted" />
-        <div className="h-4 w-11/12 animate-pulse rounded bg-muted" />
-        <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
-      </div>
-    </div>
-  );
-}
-
-async function BlogArticleBody({
-  params,
-}: Pick<PageProps<"/blog/[slug]">, "params">) {
-  const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
-
-  if (!post) {
-    notFound();
-  }
-
+function BlogArticleBody({ post }: { post: BlogPost }) {
   const headings = getArticleHeadings(post);
   const relatedPosts = getRelatedBlogPosts(post.slug, post.category, 3);
   const articleUrl = `${SITE_URL}/blog/${post.slug}`;
@@ -329,16 +303,20 @@ async function BlogArticleBody({
   );
 }
 
-export default function BlogArticlePage({
+// Await params outside <Suspense> so unknown slugs 404 before anything
+// streams, and known slugs prerender with the article in the initial HTML.
+export default async function BlogArticlePage({
   params,
 }: PageProps<"/blog/[slug]">) {
+  const { slug } = await params;
+  const post = getBlogPostBySlug(slug);
+  if (!post) notFound();
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <Navbar />
       <main className="flex-1">
-        <Suspense fallback={<BlogArticleSkeleton />}>
-          <BlogArticleBody params={params} />
-        </Suspense>
+        <BlogArticleBody post={post} />
       </main>
       <Footer />
     </div>

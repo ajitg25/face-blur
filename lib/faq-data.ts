@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { FaqEntry, HowToStepEntry } from "@/components/seo/JsonLd";
 
 /** Shared FAQ entries rendered on / and emitted via FAQPage JSON-LD. */
@@ -68,7 +69,7 @@ export const HOME_HOWTO_STEPS: readonly HowToStepEntry[] = [
   {
     name: "Upload",
     text: "Drop a photo or video from your device. It opens directly in the local browser editor without uploading to a server.",
-    url: "https://maskit.space/#upload",
+    url: `${SITE_URL}/#upload`,
   },
   {
     name: "Detect & Track",

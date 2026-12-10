@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 interface JsonLdProps {
   data: Record<string, unknown> | Record<string, unknown>[];
 }
@@ -157,15 +158,15 @@ export function createArticleSchema({
     author: {
       "@type": "Organization",
       name: "Maskit",
-      url: "https://maskit.space",
+      url: `${SITE_URL}`,
     },
     publisher: {
       "@type": "Organization",
       name: "Maskit",
-      url: "https://maskit.space",
+      url: `${SITE_URL}`,
       logo: {
         "@type": "ImageObject",
-        url: "https://maskit.space/icon.png",
+        url: `${SITE_URL}/icon.png`,
       },
     },
   };

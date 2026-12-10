@@ -6,10 +6,11 @@ import {
   JsonLd,
 } from "@/components/seo/JsonLd";
 import { HOME_FAQS, HOME_HOWTO_STEPS } from "@/lib/faq-data";
+import { SITE_URL } from "@/lib/site";
 
 const HOME_SCHEMA = createWebAppSchema({
   name: "Maskit",
-  url: "https://maskit.space",
+  url: `${SITE_URL}`,
   browserRequirements: "Requires JavaScript and WebAssembly",
   description:
     "Privacy-first, browser-based photo and video face anonymizer with automatic on-device face detection, Gaussian blur, pixelation, emoji masking, and solid covers.",
@@ -28,7 +29,7 @@ const HOME_HOWTO_SCHEMA = createHowToSchema({
   name: "How to blur or mask faces in photos and videos privately",
   description:
     "Detect and mask faces automatically in your browser without uploading files to any server.",
-  url: "https://maskit.space/#how-it-works",
+  url: `${SITE_URL}/#how-it-works`,
   steps: HOME_HOWTO_STEPS,
 });
 

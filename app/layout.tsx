@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 const gaMeasurementId =
   process.env.GA_MEASUREMENT_ID?.trim() ||
@@ -22,7 +23,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_URL = "https://maskit.space";
+
 const SITE_TITLE = "Maskit — Free Private Face Blur & Emoji Masking in Browser";
 const SITE_DESCRIPTION =
   "Blur, pixelate, or cover faces with emojis in photos and videos—100% locally in your browser. Free on-device face detection with zero server uploads and EXIF stripping.";

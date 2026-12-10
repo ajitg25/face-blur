@@ -8,6 +8,7 @@ import {
 } from "@/components/seo/JsonLd";
 import { VideoMaskingApp } from "@/components/video/VideoMaskingApp";
 import { VIDEO_FAQS } from "@/lib/faq-data";
+import { SITE_URL } from "@/lib/site";
 
 const VIDEO_TITLE = "Blur Faces in Video Online Free";
 const VIDEO_DESCRIPTION =
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 
 const VIDEO_SCHEMA = createWebAppSchema({
   name: "Maskit Video Face Masking",
-  url: "https://maskit.space/video",
+  url: `${SITE_URL}/video`,
   browserRequirements: "Requires JavaScript, WebAssembly, and WebCodecs",
   description: VIDEO_DESCRIPTION,
   featureList: [
@@ -47,8 +48,8 @@ const VIDEO_SCHEMA = createWebAppSchema({
 const VIDEO_FAQ_SCHEMA = createFaqSchema(VIDEO_FAQS);
 
 const VIDEO_BREADCRUMB_SCHEMA = createBreadcrumbSchema([
-  { name: "Home", item: "https://maskit.space" },
-  { name: "Video Face Masking", item: "https://maskit.space/video" },
+  { name: "Home", item: `${SITE_URL}` },
+  { name: "Video Face Masking", item: `${SITE_URL}/video` },
 ]);
 
 export default function VideoPage() {
