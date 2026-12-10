@@ -25,7 +25,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       "100% Local",
     ],
     cta: {
-      title: "Mask faces before you post—without uploading a single photo",
+      title: "Mask faces before you post, without uploading a single photo",
       description:
         "Drop any photo into Maskit to detect faces automatically, keep friends visible, and blur or emoji-cover bystanders locally in your browser.",
       href: "/#upload",
@@ -38,7 +38,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Masking faces you do not have permission to publish—or faces you want to keep off the public internet—takes seconds before posting, yet solves several privacy and security risks that crop up years later.",
+        text: "Masking faces you do not have permission to publish, or faces you want to keep off the public internet, takes seconds before posting, yet solves several privacy and security risks that crop up years later.",
       },
       {
         type: "heading",
@@ -64,7 +64,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Parents, teachers, and coaches often want to share proud milestones without exposing a child's likeness to strangers. Posting unmasked photos of kids—especially in school uniforms, sports jerseys, or neighborhood parks—reveals location patterns and creates a searchable visual record before a child can consent.",
+        text: "Parents, teachers, and coaches often want to share proud milestones without exposing a child's likeness to strangers. Posting unmasked photos of kids, especially in school uniforms, sports jerseys, or neighborhood parks, reveals location patterns and creates a searchable visual record before a child can consent.",
       },
       {
         type: "list",
@@ -109,7 +109,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
           },
           {
             title: "Mask non-consenting faces",
-            text: "Use strong blur, chunky [pixelation](/blog/how-to-pixelate-a-face-in-a-photo), or an [emoji overlay](/blog/put-emoji-over-face-in-photo)—and keep only consenting people unmasked.",
+            text: "Use strong blur, chunky [pixelation](/blog/how-to-pixelate-a-face-in-a-photo), or an [emoji overlay](/blog/put-emoji-over-face-in-photo), and keep only consenting people unmasked.",
           },
           {
             title: "Cover readable identifiers",
@@ -126,7 +126,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       {
         question: "Is blurring faces enough for social media privacy?",
         answer:
-          "For everyday social media sharing, strong Gaussian blur, chunky pixelation, emoji overlays, or solid covers protect bystanders and children well—especially when exported cleanly so original layers cannot be recovered and EXIF GPS data is removed.",
+          "For everyday social media sharing, strong Gaussian blur, chunky pixelation, emoji overlays, or solid covers protect bystanders and children well, especially when exported cleanly so original layers cannot be recovered and EXIF GPS data is removed.",
       },
       {
         question: "Should I blur faces before uploading to Instagram or TikTok?",
@@ -168,7 +168,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Movies make it look like anyone can press \"Enhance\" on a blurred face and reveal a crisp passport photo. In reality, true mathematical unblurring is impossible once pixel information is destroyed—yet weak redaction methods still fail in surprising ways.",
+        text: "Movies make it look like anyone can press \"Enhance\" on a blurred face and reveal a crisp passport photo. In reality, true mathematical unblurring is impossible once pixel information is destroyed. Yet weak redaction methods still fail in surprising ways.",
       },
       {
         type: "heading",
@@ -185,7 +185,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           {
             title: "Light Gaussian blur",
-            text: "Leaves skin tone gradients, glasses frames, hairlines, and mouth shapes partially intact—making it easier for someone who already knows the person to identify them.",
+            text: "Leaves skin tone gradients, glasses frames, hairlines, and mouth shapes partially intact, making it easier for someone who already knows the person to identify them.",
           },
           {
             title: "Swirl or distort filters",
@@ -295,7 +295,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "When you snap a photo on an iPhone or Android device, the image file stores far more than pixels. Hidden inside the file header is EXIF (Exchangeable Image File Format) metadata—often including your exact latitude and longitude, altitude, timestamp, and smartphone model.",
+        text: "When you snap a photo on an iPhone or Android device, the image file stores far more than pixels. Hidden inside the file header is EXIF (Exchangeable Image File Format) metadata, often including your exact latitude and longitude, altitude, timestamp, and smartphone model.",
       },
       {
         type: "heading",
@@ -332,13 +332,13 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Major networks like Instagram and X strip most EXIF tags on upload—but that protection disappears the moment you send photos as \"documents\" or \"original quality\" over messaging apps, attach images to email threads, upload to forums, share Google Drive links, or list items on local marketplaces.",
+        text: "Major networks like Instagram and X strip most EXIF tags on upload, but that protection disappears the moment you send photos as \"documents\" or \"original quality\" over messaging apps, attach images to email threads, upload to forums, share Google Drive links, or list items on local marketplaces.",
       },
       {
         type: "callout",
         variant: "tip",
         title: "Clean bitmap re-encoding eliminates hidden thumbnails too",
-        text: "Drawing an image onto a fresh HTML5 Canvas and exporting a new PNG or JPEG discards the original file container completely—stripping GPS tags, device serial fields, and stale EXIF thumbnails in one pass.",
+        text: "Drawing an image onto a fresh HTML5 Canvas and exporting a new PNG or JPEG discards the original file container completely, stripping GPS tags, device serial fields, and stale EXIF thumbnails in one pass.",
       },
       {
         type: "heading",
@@ -368,7 +368,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     slug: "client-side-vs-cloud-face-blur",
     title: "Browser-Only vs. Cloud Face Blur Tools: The Hidden Privacy Trade-Off",
     description:
-      "Why uploading sensitive photos to a cloud anonymizer defeats the point of blurring them—and how WebAssembly and WebCodecs make 100% local masking possible.",
+      "Why uploading sensitive photos to a cloud anonymizer defeats the point of blurring them, and how WebAssembly and WebCodecs make 100% local masking possible.",
     category: "Security & Redaction",
     publishedAt: "2026-12-03",
     updatedAt: "2026-12-05",
@@ -400,7 +400,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Even when a cloud service promises to delete files after an hour, the raw media still travels over the network, sits in temporary storage or CDN caches, and exposes sensitive scenes—children, medical environments, protest footage, or private IDs—to third-party infrastructure.",
+        text: "Even when a cloud service promises to delete files after an hour, the raw media still travels over the network, sits in temporary storage or CDN caches, and exposes sensitive scenes (children, medical environments, protest footage, or private IDs) to third-party infrastructure.",
       },
       {
         type: "heading",
@@ -514,7 +514,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Blurring a face in a still photo takes two clicks—but in a 30-second Reel, TikTok, or YouTube Short, people walk across the frame, turn their heads, and enter or leave the shot. Manually keyframing blur boxes frame by frame in a heavy desktop NLE quickly turns a simple edit into a chore.",
+        text: "Blurring a face in a still photo takes two clicks. But in a 30-second Reel, TikTok, or YouTube Short, people walk across the frame, turn their heads, and enter or leave the shot. Manually keyframing blur boxes frame by frame in a heavy desktop NLE quickly turns a simple edit into a chore.",
       },
       {
         type: "heading",
@@ -567,7 +567,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
           },
           {
             title: "Export MP4 or WebM with audio intact",
-            text: "Render locally via WebCodecs—keeping your original synchronized voiceover, ambient sound, or music untouched.",
+            text: "Render locally via WebCodecs, keeping your original synchronized voiceover, ambient sound, or music untouched.",
           },
         ],
       },
@@ -575,7 +575,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         type: "callout",
         variant: "tip",
         title: "Creator tip: Mix styles for clarity",
-        text: "Use subtle Gaussian blur for distant background walkers and a clean emoji or pixel mosaic when someone crosses close to the lens—both stay anchored to the person's track.",
+        text: "Use subtle Gaussian blur for distant background walkers and a clean emoji or pixel mosaic when someone crosses close to the lens. Both stay anchored to the person's track.",
       },
     ],
     faqs: [

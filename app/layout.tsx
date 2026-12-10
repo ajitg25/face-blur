@@ -24,9 +24,9 @@ const geistMono = Geist_Mono({
 });
 
 
-const SITE_TITLE = "Maskit — Free Private Face Blur & Emoji Masking in Browser";
+const SITE_TITLE = "Maskit: Free Private Face Blur & Emoji Masking in Browser";
 const SITE_DESCRIPTION =
-  "Blur, pixelate, or cover faces with emojis in photos and videos—100% locally in your browser. Free on-device face detection with zero server uploads and EXIF stripping.";
+  "Blur, pixelate, or cover faces with emojis in photos and videos, 100% locally in your browser. Free on-device face detection with zero server uploads and EXIF stripping.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
