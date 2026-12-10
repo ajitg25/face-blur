@@ -36,12 +36,13 @@ export function Hero() {
           </motion.p>
 
           <h1 className="text-balance font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-6xl md:text-[4.25rem] md:leading-[1.06]">
-            Mask anything. Share confidently.
+            Blur faces in photos and videos, free and private
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl">
-            Detect faces automatically in photos and videos. Blur, pixelate, or
-            cover them with emojis. You decide what stays visible.
+            Mask anything. Share confidently. Faces are found automatically, then
+            you blur, pixelate, or cover them with emojis. You decide what stays
+            visible.
           </p>
 
           <motion.div

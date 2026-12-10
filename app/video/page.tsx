@@ -9,6 +9,15 @@ import {
 import { VideoMaskingApp } from "@/components/video/VideoMaskingApp";
 import { VIDEO_FAQS } from "@/lib/faq-data";
 import { SITE_URL } from "@/lib/site";
+import { LatestGuidesSection } from "@/components/blog/LatestGuidesSection";
+import { getAllBlogPosts } from "@/lib/blog";
+
+const VIDEO_GUIDE_SLUGS = new Set([
+  "blur-faces-in-social-videos-guide",
+  "client-side-vs-cloud-face-blur",
+  "can-ai-unblur-pixelated-faces",
+]);
+const VIDEO_GUIDES = getAllBlogPosts().filter((p) => VIDEO_GUIDE_SLUGS.has(p.slug));
 
 const VIDEO_TITLE = "Blur Faces in Video Online Free";
 const VIDEO_DESCRIPTION =
@@ -58,7 +67,15 @@ export default function VideoPage() {
       <JsonLd data={VIDEO_SCHEMA} />
       <JsonLd data={VIDEO_FAQ_SCHEMA} />
       <JsonLd data={VIDEO_BREADCRUMB_SCHEMA} />
-      <VideoMaskingApp />
+      <VideoMaskingApp
+        guides={
+          <LatestGuidesSection
+            posts={VIDEO_GUIDES}
+            title="Guides for blurring faces in video"
+            description="How to track and mask faces in Reels, Shorts, and TikTok clips, and why local processing keeps your footage private."
+          />
+        }
+      />
     </>
   );
 }

@@ -71,7 +71,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           {
             title: "Use emojis or solid covers for kids' faces",
-            text: "A fun emoji or solid cover keeps the warmth and story of a family or classroom photo while completely removing biometric facial features.",
+            text: "A fun emoji or solid cover keeps the warmth and story of a family or classroom photo while completely removing biometric facial features. See [how to blur your child's face before posting](/blog/blur-child-face-before-posting).",
           },
           {
             title: "Keep consent selective in group shots",
@@ -109,7 +109,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
           },
           {
             title: "Mask non-consenting faces",
-            text: "Use strong blur, chunky pixelation, or an emoji overlay—and keep only consenting people unmasked.",
+            text: "Use strong blur, chunky [pixelation](/blog/how-to-pixelate-a-face-in-a-photo), or an [emoji overlay](/blog/put-emoji-over-face-in-photo)—and keep only consenting people unmasked.",
           },
           {
             title: "Cover readable identifiers",
@@ -247,7 +247,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "When you export a PNG, JPEG, MP4, or WebM from Maskit, the browser renders your chosen blur, pixel mosaic, emoji, or solid rectangle directly onto a fresh canvas bitmap. There are no hidden alpha layers, edit histories, or original metadata embedded inside the downloaded file.",
+        text: "When you export a PNG, JPEG, MP4, or WebM from [Maskit](/), the browser renders your chosen blur, pixel mosaic, emoji, or solid rectangle directly onto a fresh canvas bitmap. There are no hidden alpha layers, edit histories, or original metadata embedded inside the downloaded file.",
       },
     ],
     faqs: [
@@ -348,7 +348,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Uploading a home photo to a random online EXIF remover means sending your exact GPS coordinates to that website's server first. With Maskit, your browser reads the file into memory, lets you mask any faces, license plates, or screens, and exports a brand-new clean image without a single network upload.",
+        text: "Uploading a home photo to a random online EXIF remover means sending your exact GPS coordinates to that website's server first. With [Maskit](/), your browser reads the file into memory, lets you mask any faces, license plates, or screens, and exports a brand-new clean image without a single network upload.",
       },
     ],
     faqs: [
@@ -466,7 +466,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         type: "callout",
         variant: "privacy",
         title: "Simple way to verify any 'no-upload' claim",
-        text: "Open your browser's Network DevTools tab, load the page, and drop a test image. In a true client-side editor like Maskit, zero image or video bytes leave your machine.",
+        text: "Open your browser's Network DevTools tab, load the page, and drop a test image. In a true client-side editor like [Maskit](/), zero image or video bytes leave your machine.",
       },
     ],
     faqs: [
@@ -551,7 +551,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
         items: [
           {
             title: "Open the video locally",
-            text: "Drop an MP4 or WebM clip into Maskit Video Masking. Your browser decodes frames locally without waiting on a server upload.",
+            text: "Drop an MP4 or WebM clip into [Maskit Video Masking](/video). Your browser decodes frames locally without waiting on a server upload.",
           },
           {
             title: "Run automatic per-person tracking",

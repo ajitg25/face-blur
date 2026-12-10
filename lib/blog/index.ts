@@ -1,9 +1,12 @@
-import { BLOG_POSTS } from "./posts";
+import { HOWTO_POSTS } from "./howto-posts";
+import { BLOG_POSTS as GUIDE_POSTS } from "./posts";
 import type { BlogCategory, BlogPost } from "./types";
 
 export type { BlogBlock, BlogCategory, BlogCta, BlogPost } from "./types";
 
 export { SITE_URL } from "@/lib/site";
+
+const BLOG_POSTS: readonly BlogPost[] = [...GUIDE_POSTS, ...HOWTO_POSTS];
 
 /** Returns all blog posts sorted newest first. */
 export function getAllBlogPosts(): BlogPost[] {

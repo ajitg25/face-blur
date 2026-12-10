@@ -2,6 +2,7 @@ import { AlertTriangle, Lightbulb, ShieldCheck } from "lucide-react";
 
 import type { BlogBlock } from "@/lib/blog";
 import { cn } from "@/lib/utils";
+import { InlineText } from "@/components/blog/InlineText";
 
 interface BlogArticleContentProps {
   blocks: readonly BlogBlock[];
@@ -51,7 +52,7 @@ export function BlogArticleContent({ blocks }: BlogArticleContentProps) {
         if (block.type === "paragraph") {
           return (
             <p key={index} className="text-pretty">
-              {block.text}
+              <InlineText text={block.text} />
             </p>
           );
         }
@@ -73,7 +74,9 @@ export function BlogArticleContent({ blocks }: BlogArticleContentProps) {
                       {item.title}:{" "}
                     </span>
                   ) : null}
-                  <span>{item.text}</span>
+                  <span>
+                    <InlineText text={item.text} />
+                  </span>
                 </li>
               ))}
             </ListTag>
@@ -103,7 +106,9 @@ export function BlogArticleContent({ blocks }: BlogArticleContentProps) {
                 <p className="font-heading font-semibold text-foreground">
                   {block.title}
                 </p>
-                <p className="text-muted-foreground">{block.text}</p>
+                <p className="text-muted-foreground">
+                  <InlineText text={block.text} />
+                </p>
               </div>
             </aside>
           );
@@ -142,7 +147,7 @@ export function BlogArticleContent({ blocks }: BlogArticleContentProps) {
                               : "text-muted-foreground"
                           )}
                         >
-                          {cell}
+                          <InlineText text={cell} />
                         </td>
                       ))}
                     </tr>

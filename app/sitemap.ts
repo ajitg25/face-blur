@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { getAllBlogPosts, SITE_URL } from "@/lib/blog";
 
-const LAST_MODIFIED = "2026-12-05";
+const LAST_MODIFIED = "2026-12-10";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllBlogPosts();

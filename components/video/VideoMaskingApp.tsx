@@ -13,6 +13,7 @@ import { VideoUploadZone } from "@/components/video/VideoUploadZone";
 import { VIDEO_FAQS } from "@/lib/faq-data";
 import { disposeVideoFaceDetector } from "@/lib/video-face-detection";
 import { useVideoStore } from "@/store/video-store";
+import type { ReactNode } from "react";
 
 let scheduledCleanupTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -20,7 +21,8 @@ let scheduledCleanupTimer: ReturnType<typeof setTimeout> | null = null;
  * Client shell for /video that displays the video upload prompt until a file
  * is loaded, then renders the full video face-masking workspace.
  */
-export function VideoMaskingApp() {
+/** `guides` is rendered on the server and shown on the landing view. */
+export function VideoMaskingApp({ guides }: { guides?: ReactNode }) {
   const videoUrl = useVideoStore((s) => s.videoUrl);
   const metadata = useVideoStore((s) => s.metadata);
 
@@ -125,6 +127,8 @@ export function VideoMaskingApp() {
               </div>
             </div>
             </div>
+
+            {guides}
 
             <FaqSection
               id="video-faq"

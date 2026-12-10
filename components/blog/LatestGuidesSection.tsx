@@ -2,12 +2,22 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { getAllBlogPosts } from "@/lib/blog";
+import type { BlogPost } from "@/lib/blog";
 import { BlogCard } from "./BlogCard";
 
-/** Homepage preview section linking visitors and crawlers to privacy guides. */
-export function LatestGuidesSection() {
-  const posts = getAllBlogPosts().slice(0, 3);
+interface LatestGuidesSectionProps {
+  /** Guides to show; defaults to every guide. */
+  posts?: readonly BlogPost[];
+  title?: string;
+  description?: string;
+}
 
+/** Guide cards linking visitors and crawlers to the blog. */
+export function LatestGuidesSection({
+  posts = getAllBlogPosts(),
+  title = "Learn how to share safely online",
+  description = "Practical guides on social media face privacy, EXIF metadata removal, and why local browser redaction beats cloud uploads.",
+}: LatestGuidesSectionProps) {
   return (
     <section
       id="guides"
@@ -20,11 +30,10 @@ export function LatestGuidesSection() {
               Privacy Guides
             </p>
             <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Learn how to share safely online
+              {title}
             </h2>
             <p className="mt-3 text-pretty text-base text-muted-foreground sm:text-lg">
-              Practical guides on social media face privacy, EXIF metadata removal,
-              and why local browser redaction beats cloud uploads.
+              {description}
             </p>
           </div>
 
