@@ -1,4 +1,4 @@
-import type { BlurEffect } from "@/types/editor";
+import type { BlurEffect, MaskStyle } from "@/types/editor";
 import type { FaceBox, FaceRegion } from "@/types/face";
 
 export interface ProcessImageOptions {
@@ -375,6 +375,50 @@ function getEmojiSprite(emoji: string): HTMLCanvasElement | null {
   return spriteCanvas;
 }
 
+/** The style a face actually uses: all-faces style plus its own overrides. */
+export function resolveFaceStyle<T extends Partial<MaskStyle>>(
+  base: T & Pick<MaskStyle, "effect" | "intensity">,
+  override?: Partial<MaskStyle>
+): Pick<MaskStyle, "effect" | "intensity"> & Pick<T, "solidColor" | "emoji"> {
+  return {
+    effect: override?.effect ?? base.effect,
+    intensity: override?.intensity ?? base.intensity,
+    solidColor: override?.solidColor ?? base.solidColor,
+    emoji: override?.emoji ?? base.emoji,
+  };
+}
+
+/** Limits for the per-face emoji size multiplier (shared by image + video). */
+export const MIN_EMOJI_SCALE = 0.4;
+export const MAX_EMOJI_SCALE = 4;
+
+export function clampEmojiScale(scale: number): number {
+  return Math.min(MAX_EMOJI_SCALE, Math.max(MIN_EMOJI_SCALE, scale));
+}
+
+/**
+ * Square area an emoji covers for a face box, in the same units as `box`.
+ * Used by the renderer and by the editors' drag/resize hit boxes so they
+ * always agree.
+ */
+export function getEmojiCoverRect(
+  box: FaceBox,
+  intensity: number,
+  emojiScale = 1,
+  offsetX = 0,
+  offsetY = 0
+): FaceBox {
+  const strength = Math.max(0.05, Math.min(1, intensity / 100));
+  const coverageScale = 0.9 + strength * 0.65;
+  const size = Math.max(
+    12,
+    Math.max(box.width, box.height) * coverageScale * emojiScale
+  );
+  const centerX = box.x + box.width / 2 + offsetX;
+  const centerY = box.y + box.height / 2 + offsetY;
+  return { x: centerX - size / 2, y: centerY - size / 2, width: size, height: size };
+}
+
 function applyEmojiToRegion(
   targetCtx: CanvasRenderingContext2D,
   scaledBox: FaceBox,
@@ -385,17 +429,18 @@ function applyEmojiToRegion(
   offsetY = 0
 ): void {
   const sprite = getEmojiSprite(emoji);
-  const strength = Math.max(0.05, Math.min(1, intensity / 100));
-  const coverageScale = 0.9 + strength * 0.65;
-  const size = Math.max(
-    12,
-    Math.max(scaledBox.width, scaledBox.height) * coverageScale * emojiScale
+  const rect = getEmojiCoverRect(
+    scaledBox,
+    intensity,
+    emojiScale,
+    offsetX,
+    offsetY
   );
-
-  const centerX = scaledBox.x + scaledBox.width / 2 + offsetX;
-  const centerY = scaledBox.y + scaledBox.height / 2 + offsetY;
-  const dx = centerX - size / 2;
-  const dy = centerY - size / 2;
+  const size = rect.width;
+  const centerX = rect.x + size / 2;
+  const centerY = rect.y + size / 2;
+  const dx = rect.x;
+  const dy = rect.y;
 
   targetCtx.save();
   if (sprite) {
@@ -502,10 +547,7 @@ export function renderProcessedCanvas(
 
   const masks: FaceMaskItem[] = options.faces.map((face) => ({
     box: face.box,
-    effect: options.effect,
-    intensity: options.intensity,
-    solidColor: options.solidColor,
-    emoji: options.emoji,
+    ...resolveFaceStyle(options, face.style),
     emojiScale: face.emojiScale,
     emojiOffset: face.emojiOffset,
   }));

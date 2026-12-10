@@ -4,9 +4,11 @@ import { create } from "zustand";
 import { trackEvent } from "@/lib/analytics";
 import { detectFacesInImage } from "@/lib/face-detection";
 import { exportProcessedImage } from "@/lib/image-export";
+import { clampEmojiScale } from "@/lib/image-processing";
 import { createFaceThumbnail, loadImageFromFile } from "@/lib/image-utils";
 import type {
   BlurEffect,
+  MaskStyle,
   DetectionStatus,
   ExportFormat,
   ExportStatus,
@@ -23,8 +25,7 @@ export const DEFAULT_IMAGE_MIN_CONFIDENCE = 0.7;
 export const MIN_ZOOM = 0.2;
 export const MAX_ZOOM = 3.0;
 export const ZOOM_STEP = 0.2;
-export const MIN_EMOJI_SCALE = 0.4;
-export const MAX_EMOJI_SCALE = 4;
+export { MIN_EMOJI_SCALE, MAX_EMOJI_SCALE } from "@/lib/image-processing";
 
 export interface LoadImagePayload {
   file: File;
@@ -47,8 +48,8 @@ export interface EditorState {
   selectedFaceIds: string[];
   selectedIds: string[];
   activeFaceId: string | null;
-  /** Face whose emoji is being individually adjusted. */
-  emojiTargetId: string | null;
+  /** Face being edited on its own (per-face style, emoji size/position). */
+  focusedFaceId: string | null;
   minFaceConfidence: number;
 
   blurIntensity: number;
@@ -80,7 +81,7 @@ export interface EditorActions {
   deselectAllFaces: () => void;
   deselectAll: () => void;
   setActiveFace: (faceId: string | null) => void;
-  setEmojiTarget: (faceId: string | null) => void;
+  setFocusedFace: (faceId: string | null) => void;
   setMinFaceConfidence: (confidence: number) => void;
   setDrawingMode: (enabled: boolean) => void;
   toggleDrawingMode: () => void;
@@ -92,6 +93,10 @@ export interface EditorActions {
   setFaceEmojiScale: (faceId: string, scale: number) => void;
   setFaceEmojiOffset: (faceId: string, x: number, y: number) => void;
   resetFaceEmoji: (faceId: string) => void;
+  /** Change the style of one face only. */
+  updateFaceStyle: (faceId: string, patch: Partial<MaskStyle>) => void;
+  /** Change the style of every face (clears per-face overrides for those keys). */
+  updateAllFacesStyle: (patch: Partial<MaskStyle>) => void;
 
   setZoomLevel: (zoom: number) => void;
   zoomIn: (currentEffectiveZoom?: number) => void;
@@ -127,7 +132,7 @@ const initialState: EditorState = {
   selectedFaceIds: [],
   selectedIds: [],
   activeFaceId: null,
-  emojiTargetId: null,
+  focusedFaceId: null,
   minFaceConfidence: DEFAULT_IMAGE_MIN_CONFIDENCE,
 
   blurIntensity: DEFAULT_BLUR_INTENSITY,
@@ -177,7 +182,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       selectedFaceIds: [],
       selectedIds: [],
       activeFaceId: null,
-      emojiTargetId: null,
+      focusedFaceId: null,
       zoomLevel: 1,
       zoomMode: "fit",
       showBefore: false,
@@ -280,7 +285,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
 
   setActiveFace: (faceId) => set({ activeFaceId: faceId }),
 
-  setEmojiTarget: (faceId) => set({ emojiTargetId: faceId }),
+  setFocusedFace: (faceId) => set({ focusedFaceId: faceId }),
 
   setMinFaceConfidence: (confidence) =>
     set((state) => {
@@ -370,8 +375,8 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         selectedFaceIds: nextSelected,
         selectedIds: nextSelected,
         activeFaceId: state.activeFaceId === faceId ? null : state.activeFaceId,
-        emojiTargetId:
-          state.emojiTargetId === faceId ? null : state.emojiTargetId,
+        focusedFaceId:
+          state.focusedFaceId === faceId ? null : state.focusedFaceId,
       };
     }),
 
@@ -391,10 +396,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
 
   setFaceEmojiScale: (faceId, scale) =>
     set((state) => {
-      const clamped = Math.min(
-        MAX_EMOJI_SCALE,
-        Math.max(MIN_EMOJI_SCALE, scale)
-      );
+      const clamped = clampEmojiScale(scale);
       const nextFaces = state.detectedFaces.map((f) =>
         f.id === faceId ? { ...f, emojiScale: clamped } : f
       );
@@ -408,6 +410,39 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       );
       return { detectedFaces: nextFaces, faces: nextFaces };
     }),
+
+  updateFaceStyle: (faceId, patch) => {
+    set((state) => {
+      const nextFaces = state.detectedFaces.map((f) =>
+        f.id === faceId ? { ...f, style: { ...f.style, ...patch } } : f
+      );
+      return { detectedFaces: nextFaces, faces: nextFaces };
+    });
+    if (patch.effect) trackEvent("effect_changed", { effect: patch.effect });
+  },
+
+  updateAllFacesStyle: (patch) => {
+    set((state) => {
+      const keys = Object.keys(patch) as (keyof MaskStyle)[];
+      const nextFaces = state.detectedFaces.map((f) => {
+        if (!f.style) return f;
+        const style = { ...f.style };
+        for (const key of keys) delete style[key];
+        return { ...f, style: Object.keys(style).length ? style : undefined };
+      });
+      return {
+        detectedFaces: nextFaces,
+        faces: nextFaces,
+        ...(patch.effect !== undefined ? { effectType: patch.effect } : {}),
+        ...(patch.intensity !== undefined
+          ? { blurIntensity: Math.min(100, Math.max(5, Math.round(patch.intensity))) }
+          : {}),
+        ...(patch.solidColor !== undefined ? { solidColor: patch.solidColor } : {}),
+        ...(patch.emoji !== undefined ? { faceEmoji: patch.emoji } : {}),
+      };
+    });
+    if (patch.effect) trackEvent("effect_changed", { effect: patch.effect });
+  },
 
   resetFaceEmoji: (faceId) =>
     set((state) => {
@@ -489,9 +524,15 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     try {
       const selectedFaces = detectedFaces
         .filter((f) => selectedFaceIds.includes(f.id))
-        .map((f) => ({ id: f.id, box: f.box, emojiScale: f.emojiScale, emojiOffset: f.emojiOffset }));
+        .map((f) => ({
+          id: f.id,
+          box: f.box,
+          emojiScale: f.emojiScale,
+          emojiOffset: f.emojiOffset,
+          style: f.style,
+        }));
 
-      await exportProcessedImage(
+      const result = await exportProcessedImage(
         imageElement,
         {
           faces: selectedFaces,
@@ -505,9 +546,11 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       );
 
       set({ exportStatus: "success" });
+      toast.success(`Downloaded ${result.filename}`);
       return true;
-    } catch {
+    } catch (err) {
       set({ exportStatus: "error" });
+      toast.error(err instanceof Error ? err.message : "Failed to export image.");
       return false;
     }
   },
@@ -515,10 +558,19 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   resetSettings: () =>
     set((state) => {
       const ids = state.detectedFaces.map((f) => f.id);
+      const nextFaces = state.detectedFaces.map((f) => ({
+        ...f,
+        style: undefined,
+        emojiScale: undefined,
+        emojiOffset: undefined,
+      }));
       return {
+        detectedFaces: nextFaces,
+        faces: nextFaces,
         selectedFaceIds: ids,
         selectedIds: ids,
         activeFaceId: null,
+        focusedFaceId: null,
         blurIntensity: DEFAULT_BLUR_INTENSITY,
         effectType: DEFAULT_EFFECT_TYPE,
         solidColor: DEFAULT_SOLID_COLOR,

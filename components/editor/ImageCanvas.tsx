@@ -4,13 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import {
   Eye,
-  EyeOff,
   LoaderCircle,
   Maximize2,
-  Minus,
   Plus,
   RefreshCw,
-  RotateCcw,
   ScanFace,
   TriangleAlert,
   X,
@@ -26,7 +23,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { detectFacesInImage } from "@/lib/face-detection";
-import { renderProcessedCanvas } from "@/lib/image-processing";
+import { DownloadedBanner } from "@/components/shared/DownloadedBanner";
+import { FaceOverlayBox } from "@/components/shared/FaceOverlayBox";
+import { useEmojiGestures } from "@/hooks/use-emoji-gestures";
+import {
+  getEmojiCoverRect,
+  renderProcessedCanvas,
+  resolveFaceStyle,
+} from "@/lib/image-processing";
 import { cn } from "@/lib/utils";
 import {
   MAX_ZOOM,
@@ -47,17 +51,6 @@ export function ImageCanvas() {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
-  const pinchActiveRef = useRef(false);
-  const emojiDragRef = useRef<{
-    faceId: string;
-    pointerId: number;
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-    moved: boolean;
-  } | null>(null);
-  const suppressClickRef = useRef(false);
   const [draftBox, setDraftBox] = useState<DraftBox | null>(null);
 
   const imageElement = useEditorStore((s) => s.imageElement);
@@ -88,8 +81,8 @@ export function ImageCanvas() {
   const exportStatus = useEditorStore((s) => s.exportStatus);
   const setExportStatus = useEditorStore((s) => s.setExportStatus);
   const clearSession = useEditorStore((s) => s.clearSession);
-  const emojiTargetId = useEditorStore((s) => s.emojiTargetId);
-  const setEmojiTarget = useEditorStore((s) => s.setEmojiTarget);
+  const focusedFaceId = useEditorStore((s) => s.focusedFaceId);
+  const setFocusedFace = useEditorStore((s) => s.setFocusedFace);
   const setActiveFace = useEditorStore((s) => s.setActiveFace);
   const addManualFace = useEditorStore((s) => s.addManualFace);
   const setDrawingMode = useEditorStore((s) => s.setDrawingMode);
@@ -148,146 +141,6 @@ export function ImageCanvas() {
 
   const effectiveScale = zoomMode === "fit" ? fitScale : zoomLevel;
 
-  useEffect(() => {
-    const element = containerRef.current;
-    if (!element) return;
-    const onWheel = (event: WheelEvent) => {
-      if (!(event.ctrlKey || event.metaKey)) return;
-      event.preventDefault();
-      const state = useEditorStore.getState();
-      const rect = overlayRef.current?.getBoundingClientRect();
-      if (rect && state.effectType === "emoji" && !state.showBefore) {
-        const mx = event.clientX - rect.left;
-        const my = event.clientY - rect.top;
-        const hit = state.detectedFaces.find((f) => {
-          if (!state.selectedFaceIds.includes(f.id)) return false;
-          const ox = f.emojiOffset?.x ?? 0;
-          const oy = f.emojiOffset?.y ?? 0;
-          return (
-            mx >= (f.box.x + ox - f.box.width * 0.2) * effectiveScale &&
-            mx <= (f.box.x + ox + f.box.width * 1.2) * effectiveScale &&
-            my >= (f.box.y + oy - f.box.height * 0.2) * effectiveScale &&
-            my <= (f.box.y + oy + f.box.height * 1.2) * effectiveScale
-          );
-        });
-        if (hit) {
-          const factor = event.deltaY < 0 ? 1.08 : 1 / 1.08;
-          state.setFaceEmojiScale(hit.id, (hit.emojiScale ?? 1) * factor);
-          return;
-        }
-      }
-      if (event.deltaY < 0) {
-        useEditorStore.getState().zoomIn(effectiveScale);
-      } else {
-        useEditorStore.getState().zoomOut(effectiveScale);
-      }
-    };
-    element.addEventListener("wheel", onWheel, { passive: false });
-    return () => element.removeEventListener("wheel", onWheel);
-  }, [effectiveScale]);
-
-  // Two-finger pinch: over a hidden face it resizes that face's emoji,
-  // elsewhere it zooms the whole image. One finger keeps native scrolling.
-  const pinchStateRef = useRef({ effectiveScale, naturalWidth });
-  useEffect(() => {
-    pinchStateRef.current = { effectiveScale, naturalWidth };
-  }, [effectiveScale, naturalWidth]);
-
-  useEffect(() => {
-    const element = containerRef.current;
-    const overlay = overlayRef.current;
-    if (!element || !overlay) return;
-
-    type Pinch = {
-      startDist: number;
-      startScale: number;
-      faceId: string | null;
-      startEmojiScale: number;
-    };
-    let pinch: Pinch | null = null;
-
-    const dist = (t: TouchList) =>
-      Math.hypot(
-        t[0].clientX - t[1].clientX,
-        t[0].clientY - t[1].clientY
-      );
-
-    const onStart = (event: TouchEvent) => {
-      if (event.touches.length !== 2) {
-        pinch = null;
-        pinchActiveRef.current = false;
-        return;
-      }
-      const state = useEditorStore.getState();
-      if (state.isDrawingMode) return;
-      const { effectiveScale: scale } = pinchStateRef.current;
-      const rect = overlay.getBoundingClientRect();
-      const mx =
-        (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
-      const my =
-        (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top;
-
-      let faceId: string | null = null;
-      let startEmojiScale = 1;
-      if (state.effectType === "emoji" && !state.showBefore) {
-        for (const face of state.detectedFaces) {
-          if (!state.selectedFaceIds.includes(face.id)) continue;
-          // Emoji extends beyond the box, so use a generous hit area.
-          const padX = face.box.width * 0.4;
-          const padY = face.box.height * 0.4;
-          const bx = face.box.x + (face.emojiOffset?.x ?? 0);
-          const by = face.box.y + (face.emojiOffset?.y ?? 0);
-          if (
-            mx >= (bx - padX) * scale &&
-            mx <= (bx + face.box.width + padX) * scale &&
-            my >= (by - padY) * scale &&
-            my <= (by + face.box.height + padY) * scale
-          ) {
-            faceId = face.id;
-            startEmojiScale = face.emojiScale ?? 1;
-            break;
-          }
-        }
-      }
-      pinchActiveRef.current = true;
-      pinch = {
-        startDist: Math.max(1, dist(event.touches)),
-        startScale: scale,
-        faceId,
-        startEmojiScale,
-      };
-    };
-
-    const onMove = (event: TouchEvent) => {
-      if (!pinch || event.touches.length !== 2) return;
-      event.preventDefault();
-      const ratio = dist(event.touches) / pinch.startDist;
-      const state = useEditorStore.getState();
-      if (pinch.faceId) {
-        state.setFaceEmojiScale(pinch.faceId, pinch.startEmojiScale * ratio);
-      } else {
-        state.setZoomLevel(pinch.startScale * ratio);
-      }
-    };
-
-    const onEnd = (event: TouchEvent) => {
-      if (event.touches.length < 2) {
-        pinch = null;
-        pinchActiveRef.current = false;
-      }
-    };
-
-    element.addEventListener("touchstart", onStart, { passive: true });
-    element.addEventListener("touchmove", onMove, { passive: false });
-    element.addEventListener("touchend", onEnd);
-    element.addEventListener("touchcancel", onEnd);
-    return () => {
-      element.removeEventListener("touchstart", onStart);
-      element.removeEventListener("touchmove", onMove);
-      element.removeEventListener("touchend", onEnd);
-      element.removeEventListener("touchcancel", onEnd);
-    };
-  }, [imageElement]);
 
   const displayWidth = Math.max(1, Math.round(naturalWidth * effectiveScale));
   const displayHeight = Math.max(1, Math.round(naturalHeight * effectiveScale));
@@ -301,6 +154,78 @@ export function ImageCanvas() {
     () => detectedFaces.filter((face) => selectedSet.has(face.id)),
     [detectedFaces, selectedSet]
   );
+
+  const allStyle = useMemo(
+    () => ({ effect: effectType, intensity: blurIntensity, solidColor, emoji: faceEmoji }),
+    [effectType, blurIntensity, solidColor, faceEmoji]
+  );
+
+  // One entry per face box drawn over the canvas, in overlay pixels.
+  const overlayItems = useMemo(
+    () =>
+      detectedFaces.map((face, index) => {
+        const hidden = selectedSet.has(face.id);
+        const style = resolveFaceStyle(allStyle, face.style);
+        const canAdjust = hidden && style.effect === "emoji" && !isDrawingMode;
+        const adjusted =
+          (face.emojiScale ?? 1) !== 1 || face.emojiOffset !== undefined;
+        // Once the emoji is moved/resized, the box follows it so it can
+        // always be grabbed again.
+        const box =
+          canAdjust && adjusted
+            ? getEmojiCoverRect(
+                face.box,
+                style.intensity,
+                face.emojiScale ?? 1,
+                face.emojiOffset?.x ?? 0,
+                face.emojiOffset?.y ?? 0
+              )
+            : face.box;
+        return {
+          face,
+          label: `Face ${index + 1}`,
+          hidden,
+          canAdjust,
+          adjusted,
+          left: box.x * effectiveScale,
+          top: box.y * effectiveScale,
+          width: box.width * effectiveScale,
+          height: box.height * effectiveScale,
+        };
+      }),
+    [detectedFaces, selectedSet, allStyle, isDrawingMode, effectiveScale]
+  );
+
+  // Ctrl/Cmd+scroll or pinch: over an emoji resizes it, elsewhere zooms.
+  const pinchActiveRef = useEmojiGestures({
+    listenRef: containerRef,
+    coordsRef: overlayRef,
+    enabled: !showBefore && !isDrawingMode,
+    getTargets: () =>
+      overlayItems
+        .filter((o) => o.canAdjust)
+        .map((o) => ({
+          id: o.face.id,
+          left: o.left,
+          top: o.top,
+          width: o.width,
+          height: o.height,
+          scale: o.face.emojiScale ?? 1,
+        })),
+    setScale: setFaceEmojiScale,
+    onWheelMiss: (event) => {
+      event.preventDefault();
+      if (event.deltaY < 0) zoomIn(effectiveScale);
+      else zoomOut(effectiveScale);
+    },
+    onPinchMiss: () => {
+      if (useEditorStore.getState().isDrawingMode) return null;
+      const startScale = effectiveScale;
+      return (ratio) => useEditorStore.getState().setZoomLevel(startScale * ratio);
+    },
+    attachKey: imageElement,
+  });
+  const dragOriginRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -465,25 +390,11 @@ export function ImageCanvas() {
         ) : null}
 
         {exportStatus === "success" ? (
-          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-background/95 py-1 pr-1.5 pl-3.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm">
-            <span>Downloaded ✓</span>
-            <button
-              type="button"
-              onClick={clearSession}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground hover:bg-primary/90"
-            >
-              <Plus className="size-3" />
-              Edit new photo
-            </button>
-            <button
-              type="button"
-              onClick={() => setExportStatus("idle")}
-              aria-label="Dismiss"
-              className="inline-flex rounded-full p-1 text-muted-foreground hover:bg-muted"
-            >
-              <X className="size-3" />
-            </button>
-          </div>
+          <DownloadedBanner
+            newLabel="Edit new photo"
+            onNew={clearSession}
+            onDismiss={() => setExportStatus("idle")}
+          />
         ) : null}
 
         {showBefore ? (
@@ -542,223 +453,49 @@ export function ImageCanvas() {
                 isDrawingMode && "opacity-55"
               )}
             >
-              {detectedFaces.map((face, index) => {
-                const isSelected = selectedSet.has(face.id);
-                const isActive = activeFaceId === face.id;
-
-                let left = face.box.x * effectiveScale;
-                let top = face.box.y * effectiveScale;
-                let width = face.box.width * effectiveScale;
-                let height = face.box.height * effectiveScale;
-
-                // Once the emoji is moved/resized, the box follows it so it
-                // can always be grabbed again.
-                if (
-                  isSelected &&
-                  effectType === "emoji" &&
-                  (face.emojiOffset || (face.emojiScale ?? 1) !== 1)
-                ) {
-                  const strength = Math.max(0.05, Math.min(1, blurIntensity / 100));
-                  const side =
-                    Math.max(face.box.width, face.box.height) *
-                    (0.9 + strength * 0.65) *
-                    (face.emojiScale ?? 1);
-                  const cx =
-                    face.box.x + face.box.width / 2 + (face.emojiOffset?.x ?? 0);
-                  const cy =
-                    face.box.y + face.box.height / 2 + (face.emojiOffset?.y ?? 0);
-                  left = (cx - side / 2) * effectiveScale;
-                  top = (cy - side / 2) * effectiveScale;
-                  width = side * effectiveScale;
-                  height = side * effectiveScale;
-                }
-
-                const canAdjust =
-                  isSelected && effectType === "emoji" && !isDrawingMode;
-                const emojiScale = face.emojiScale ?? 1;
-                const adjusted =
-                  emojiScale !== 1 || face.emojiOffset !== undefined;
-
-                const onPointerDown = (
-                  event: ReactPointerEvent<HTMLButtonElement>
-                ) => {
-                  if (!canAdjust || pinchActiveRef.current) return;
-                  setEmojiTarget(face.id);
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  emojiDragRef.current = {
-                    faceId: face.id,
-                    pointerId: event.pointerId,
-                    startX: event.clientX,
-                    startY: event.clientY,
-                    originX: face.emojiOffset?.x ?? 0,
-                    originY: face.emojiOffset?.y ?? 0,
-                    moved: false,
-                  };
-                };
-                const onPointerMove = (
-                  event: ReactPointerEvent<HTMLButtonElement>
-                ) => {
-                  const drag = emojiDragRef.current;
-                  if (!drag || drag.pointerId !== event.pointerId) return;
-                  if (pinchActiveRef.current) {
-                    emojiDragRef.current = null;
-                    return;
-                  }
-                  const dx = event.clientX - drag.startX;
-                  const dy = event.clientY - drag.startY;
-                  if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-                  drag.moved = true;
-                  const cx0 = face.box.x + face.box.width / 2;
-                  const cy0 = face.box.y + face.box.height / 2;
-                  const nx = Math.min(
-                    naturalWidth - cx0,
-                    Math.max(-cx0, drag.originX + dx / effectiveScale)
-                  );
-                  const ny = Math.min(
-                    naturalHeight - cy0,
-                    Math.max(-cy0, drag.originY + dy / effectiveScale)
-                  );
-                  setFaceEmojiOffset(drag.faceId, nx, ny);
-                };
-                const onPointerUp = (
-                  event: ReactPointerEvent<HTMLButtonElement>
-                ) => {
-                  const drag = emojiDragRef.current;
-                  if (!drag || drag.pointerId !== event.pointerId) return;
-                  suppressClickRef.current = drag.moved;
-                  emojiDragRef.current = null;
-                };
-                const stop = (event: { stopPropagation: () => void }) =>
-                  event.stopPropagation();
-
-                return (
-                  <button
+              {overlayItems.map(
+                ({ face, label, hidden, canAdjust, adjusted, left, top, width, height }) => (
+                  <FaceOverlayBox
                     key={face.id}
-                    type="button"
-                    onPointerDown={onPointerDown}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    onPointerCancel={() => {
-                      emojiDragRef.current = null;
+                    left={left}
+                    top={top}
+                    width={width}
+                    height={height}
+                    label={label}
+                    hidden={hidden}
+                    highlighted={
+                      activeFaceId === face.id || focusedFaceId === face.id
+                    }
+                    disabled={isDrawingMode}
+                    canAdjust={canAdjust}
+                    adjusted={adjusted}
+                    emojiScale={face.emojiScale ?? 1}
+                    pinchActiveRef={pinchActiveRef}
+                    onFocus={() => setFocusedFace(face.id)}
+                    onToggleHidden={() => toggleFace(face.id)}
+                    onHover={(on) => setActiveFace(on ? face.id : null)}
+                    onDragStart={() => {
+                      dragOriginRef.current = {
+                        x: face.emojiOffset?.x ?? 0,
+                        y: face.emojiOffset?.y ?? 0,
+                      };
                     }}
-                    onClick={() => {
-                      if (suppressClickRef.current) {
-                        suppressClickRef.current = false;
-                        return;
-                      }
-                      if (canAdjust) {
-                        setEmojiTarget(face.id);
-                        return;
-                      }
-                      toggleFace(face.id);
+                    onDragMove={(dx, dy) => {
+                      // Keep the emoji center inside the photo.
+                      const cx0 = face.box.x + face.box.width / 2;
+                      const cy0 = face.box.y + face.box.height / 2;
+                      const origin = dragOriginRef.current;
+                      setFaceEmojiOffset(
+                        face.id,
+                        Math.min(naturalWidth - cx0, Math.max(-cx0, origin.x + dx / effectiveScale)),
+                        Math.min(naturalHeight - cy0, Math.max(-cy0, origin.y + dy / effectiveScale))
+                      );
                     }}
-                    onMouseEnter={() => setActiveFace(face.id)}
-                    onMouseLeave={() => setActiveFace(null)}
-                    aria-label={`Face ${index + 1}, ${isSelected ? "hidden" : "visible"}. Click to toggle.`}
-                    aria-pressed={isSelected}
-                    style={{ left, top, width, height }}
-                    className={cn(
-                      canAdjust && "touch-none cursor-move",
-                      "group absolute cursor-pointer rounded-md transition-all duration-150 outline-none focus-visible:ring-3 focus-visible:ring-sky-500",
-                      isDrawingMode ? "pointer-events-none" : "pointer-events-auto",
-                      isSelected
-                        ? "border-2 border-primary shadow-[0_0_0_1px_rgba(255,255,255,0.85)]"
-                        : "border-2 border-dashed border-white/90 bg-white/5 shadow-[0_0_0_1px_rgba(15,23,42,0.55)] hover:bg-white/15",
-                      (isActive || (canAdjust && emojiTargetId === face.id)) &&
-                        "z-10 border-sky-500 ring-4 ring-sky-400/40"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "absolute -top-6 left-0 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap shadow-xs transition-opacity",
-                        isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-background/95 text-foreground ring-1 ring-border",
-                        isActive
-                          ? "opacity-100"
-                          : "opacity-90 group-hover:opacity-100"
-                      )}
-                    >
-                      <span
-                        role="button"
-                        aria-label={isSelected ? "Show face" : "Hide face"}
-                        onPointerDown={stop}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFace(face.id);
-                        }}
-                        className="inline-flex cursor-pointer"
-                      >
-                        {isSelected ? (
-                          <EyeOff className="size-2.5" />
-                        ) : (
-                          <Eye className="size-2.5" />
-                        )}
-                      </span>
-                      <span>Face {index + 1}</span>
-                      {canAdjust ? (
-                        <>
-                          <span
-                            role="button"
-                            aria-label="Smaller emoji"
-                            onPointerDown={stop}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEmojiTarget(face.id);
-                              setFaceEmojiScale(face.id, emojiScale / 1.15);
-                            }}
-                            className="ml-0.5 inline-flex size-4 cursor-pointer items-center justify-center rounded bg-white/25 hover:bg-white/40"
-                          >
-                            <Minus className="size-2.5" />
-                          </span>
-                          <span
-                            role="button"
-                            aria-label="Larger emoji"
-                            onPointerDown={stop}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEmojiTarget(face.id);
-                              setFaceEmojiScale(face.id, emojiScale * 1.15);
-                            }}
-                            className="inline-flex size-4 cursor-pointer items-center justify-center rounded bg-white/25 hover:bg-white/40"
-                          >
-                            <Plus className="size-2.5" />
-                          </span>
-                          <span
-                            role="button"
-                            aria-label="Remove emoji from this face"
-                            title="Remove emoji (face stays visible)"
-                            onPointerDown={stop}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              resetFaceEmoji(face.id);
-                              toggleFace(face.id);
-                              setEmojiTarget(null);
-                            }}
-                            className="inline-flex size-4 cursor-pointer items-center justify-center rounded bg-white/25 hover:bg-white/40"
-                          >
-                            <X className="size-2.5" />
-                          </span>
-                          {adjusted ? (
-                            <span
-                              role="button"
-                              aria-label="Reset emoji position and size"
-                              onPointerDown={stop}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                resetFaceEmoji(face.id);
-                              }}
-                              className="inline-flex size-4 cursor-pointer items-center justify-center rounded bg-white/25 hover:bg-white/40"
-                            >
-                              <RotateCcw className="size-2.5" />
-                            </span>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </span>
-                  </button>
-                );
-              })}
+                    onEmojiScale={(scale) => setFaceEmojiScale(face.id, scale)}
+                    onEmojiReset={() => resetFaceEmoji(face.id)}
+                  />
+                )
+              )}
             </div>
           ) : null}
 

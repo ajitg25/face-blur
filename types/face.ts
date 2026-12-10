@@ -1,3 +1,5 @@
+import type { MaskStyle } from "@/types/editor";
+
 /** A rectangular region of an image, expressed in source-image pixels. */
 export interface FaceBox {
   x: number;
@@ -22,6 +24,8 @@ export interface DetectedFace {
   emojiScale?: number;
   /** User-adjusted emoji offset from the face center, in source pixels. */
   emojiOffset?: { x: number; y: number };
+  /** Style overrides for this face only (unset keys use the all-faces style). */
+  style?: Partial<MaskStyle>;
 }
 
 /** The subset of a face consumed by the image-processing pipeline. */
@@ -30,4 +34,5 @@ export interface FaceRegion {
   box: FaceBox;
   emojiScale?: number;
   emojiOffset?: { x: number; y: number };
+  style?: Partial<MaskStyle>;
 }

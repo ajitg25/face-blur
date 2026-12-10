@@ -1,4 +1,4 @@
-import type { BlurEffect } from "@/types/editor";
+import type { EmojiPlacement, MaskStyle } from "@/types/editor";
 import type { FaceBox } from "@/types/face";
 
 /** Supported video export container formats. */
@@ -42,12 +42,11 @@ export interface VideoMetadata {
 }
 
 /** Per-person masking configuration applied across the person's track. */
-export interface PersonMaskConfig {
-  effect: BlurEffect;
-  intensity: number;
-  solidColor: string;
-  emoji: string;
-}
+/**
+ * `emojiOffset` is a fraction of the tracked box size, so the emoji follows
+ * the face as it grows/shrinks over time.
+ */
+export interface PersonMaskConfig extends MaskStyle, EmojiPlacement {}
 
 /** Single timestamped observation of a tracked person in video display pixels. */
 export interface TrackedObservation {

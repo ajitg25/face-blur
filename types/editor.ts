@@ -1,6 +1,22 @@
 /** Ways a selected face can be hidden. */
 export type BlurEffect = "blur" | "pixelate" | "solid" | "emoji";
 
+/** How one face is covered. Shared by the image and video editors. */
+export interface MaskStyle {
+  effect: BlurEffect;
+  intensity: number;
+  solidColor: string;
+  emoji: string;
+}
+
+/** Per-face emoji size / position adjustments. */
+export interface EmojiPlacement {
+  /** Emoji size multiplier (1 = default). */
+  emojiScale?: number;
+  /** Emoji offset from the face center (units depend on the editor). */
+  emojiOffset?: { x: number; y: number };
+}
+
 /** Supported export image formats. */
 export type ExportFormat = "png" | "jpeg";
 

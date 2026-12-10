@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { create } from "zustand";
 
 import { trackEvent } from "@/lib/analytics";
+import { clampEmojiScale } from "@/lib/image-processing";
 import {
   DEFAULT_VIDEO_EFFECT,
   DEFAULT_VIDEO_EMOJI,
@@ -90,6 +91,9 @@ export interface VideoActions {
   ) => void;
   updateAllPeopleMask: (patch: Partial<PersonMaskConfig>) => void;
   applyMaskToAll: (config: PersonMaskConfig) => void;
+  setPersonEmojiScale: (personId: string, scale: number) => void;
+  setPersonEmojiOffset: (personId: string, x: number, y: number) => void;
+  resetPersonEmoji: (personId: string) => void;
 
   addManualObservation: (
     box: FaceBox,
@@ -107,6 +111,8 @@ export interface VideoActions {
 
   resetVideoSettings: () => void;
   clearVideoSession: () => void;
+  /** Hide the post-download banner. */
+  dismissExportStatus: () => void;
   setHomeMode: (mode: "image" | "video") => void;
 }
 
@@ -377,7 +383,7 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
     const manualPeople = people.filter((p) => p.status === "manual");
     const merged = [...retracked, ...manualPeople].map((p, idx) => ({
       ...p,
-      label: `Person ${idx + 1}`,
+      label: `Face ${idx + 1}`,
     }));
 
     set({
@@ -417,7 +423,52 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
 
   applyMaskToAll: (config) =>
     set((s) => ({
-      people: s.people.map((p) => ({ ...p, maskConfig: { ...config } })),
+      people: s.people.map((p) => ({
+        ...p,
+        // Size/position are per-face adjustments; keep each person's own.
+        maskConfig: {
+          ...config,
+          emojiScale: p.maskConfig.emojiScale,
+          emojiOffset: p.maskConfig.emojiOffset,
+        },
+      })),
+    })),
+
+  setPersonEmojiScale: (personId, scale) =>
+    set((s) => ({
+      people: s.people.map((p) =>
+        p.id === personId
+          ? {
+              ...p,
+              maskConfig: { ...p.maskConfig, emojiScale: clampEmojiScale(scale) },
+            }
+          : p
+      ),
+    })),
+
+  setPersonEmojiOffset: (personId, x, y) =>
+    set((s) => ({
+      people: s.people.map((p) =>
+        p.id === personId
+          ? { ...p, maskConfig: { ...p.maskConfig, emojiOffset: { x, y } } }
+          : p
+      ),
+    })),
+
+  resetPersonEmoji: (personId) =>
+    set((s) => ({
+      people: s.people.map((p) =>
+        p.id === personId
+          ? {
+              ...p,
+              maskConfig: {
+                ...p.maskConfig,
+                emojiScale: undefined,
+                emojiOffset: undefined,
+              },
+            }
+          : p
+      ),
     })),
 
   addManualObservation: (box, timestamp, thumbnail, mode) =>
@@ -450,7 +501,7 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
       const created = summarizePerson(
         {
           id: newId,
-          label: `Person ${nextIndex}`,
+          label: `Face ${nextIndex}`,
           thumbnail,
           selected: true,
           maskConfig: {
@@ -655,4 +706,6 @@ export const useVideoStore = create<VideoStore>((set, get) => ({
   },
 
   setHomeMode: (homeMode) => set({ homeMode }),
+
+  dismissExportStatus: () => set({ exportStatus: "idle" }),
 }));

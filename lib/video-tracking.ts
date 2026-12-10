@@ -8,6 +8,7 @@ import type {
   FrameFaceDetection,
   SampledFrameDetections,
 } from "@/lib/video-face-detection";
+import type { FaceMaskItem } from "@/lib/image-processing";
 import type { FaceBox } from "@/types/face";
 import type {
   TrackedObservation,
@@ -418,7 +419,7 @@ export function trackVideoFaces(
 
     return {
       id: `person-${idx + 1}`,
-      label: `Person ${idx + 1}`,
+      label: `Face ${idx + 1}`,
       thumbnail: track.bestThumbnail,
       selected: true,
       maskConfig: {
@@ -491,4 +492,30 @@ export function getPersonObservationAtTime(
   if (timestamp - prev.timestamp <= EDGE_HOLD_S) return prev;
   if (next.timestamp - timestamp <= EDGE_HOLD_S) return next;
   return null;
+}
+
+/** Converts a person's relative emoji offset to pixels for a given box. */
+export function getPersonEmojiOffsetPx(
+  person: TrackedPerson,
+  box: FaceBox
+): { x: number; y: number } | undefined {
+  const rel = person.maskConfig.emojiOffset;
+  if (!rel) return undefined;
+  return { x: rel.x * box.width, y: rel.y * box.height };
+}
+
+/** Builds the render item for a person at one observed box (preview + export). */
+export function buildPersonMaskItem(
+  person: TrackedPerson,
+  box: FaceBox
+): FaceMaskItem {
+  return {
+    box,
+    effect: person.maskConfig.effect,
+    intensity: person.maskConfig.intensity,
+    solidColor: person.maskConfig.solidColor,
+    emoji: person.maskConfig.emoji,
+    emojiScale: person.maskConfig.emojiScale,
+    emojiOffset: getPersonEmojiOffsetPx(person, box),
+  };
 }

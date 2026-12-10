@@ -23,9 +23,19 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { renderFrameWithFaceMasks } from "@/lib/image-processing";
+import { DownloadedBanner } from "@/components/shared/DownloadedBanner";
+import { FaceOverlayBox } from "@/components/shared/FaceOverlayBox";
+import { useEmojiGestures } from "@/hooks/use-emoji-gestures";
+import {
+  getEmojiCoverRect,
+  renderFrameWithFaceMasks,
+} from "@/lib/image-processing";
 import { MediabunnyFallbackPlayer } from "@/lib/mediabunny-player";
-import { getPersonObservationAtTime } from "@/lib/video-tracking";
+import {
+  buildPersonMaskItem,
+  getPersonEmojiOffsetPx,
+  getPersonObservationAtTime,
+} from "@/lib/video-tracking";
 import {
   createCanvasFaceThumbnail,
   formatTimestampPrecise,
@@ -76,6 +86,13 @@ export function VideoPlayerCanvas() {
   const setActivePerson = useVideoStore((s) => s.setActivePerson);
   const addManualObservation = useVideoStore((s) => s.addManualObservation);
   const cancelDetection = useVideoStore((s) => s.cancelDetection);
+  const togglePerson = useVideoStore((s) => s.togglePerson);
+  const exportStatus = useVideoStore((s) => s.exportStatus);
+  const clearVideoSession = useVideoStore((s) => s.clearVideoSession);
+  const dismissExportStatus = useVideoStore((s) => s.dismissExportStatus);
+  const setPersonEmojiScale = useVideoStore((s) => s.setPersonEmojiScale);
+  const setPersonEmojiOffset = useVideoStore((s) => s.setPersonEmojiOffset);
+  const resetPersonEmoji = useVideoStore((s) => s.resetPersonEmoji);
   const retryDetection = useVideoStore((s) => s.retryDetection);
 
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
@@ -83,6 +100,8 @@ export function VideoPlayerCanvas() {
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [drawRect, setDrawRect] = useState<DrawRect | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dragOriginRef = useRef({ x: 0, y: 0 });
 
   // Measure workspace stage and maintain aspect ratio
   useEffect(() => {
@@ -152,15 +171,7 @@ export function VideoPlayerCanvas() {
             if (!person.selected) return [];
             const obs = getPersonObservationAtTime(person, frameTime);
             if (!obs) return [];
-            return [
-              {
-                box: obs.box,
-                effect: person.maskConfig.effect,
-                intensity: person.maskConfig.intensity,
-                solidColor: person.maskConfig.solidColor,
-                emoji: person.maskConfig.emoji,
-              },
-            ];
+            return [buildPersonMaskItem(person, obs.box)];
           });
 
       renderFrameWithFaceMasks(
@@ -572,18 +583,60 @@ export function VideoPlayerCanvas() {
     return people.flatMap((person) => {
       const obs = getPersonObservationAtTime(person, displayTime);
       if (!obs) return [];
+      const cfg = person.maskConfig;
+      const canAdjust = person.selected && cfg.effect === "emoji";
+      const adjusted =
+        (cfg.emojiScale ?? 1) !== 1 || cfg.emojiOffset !== undefined;
+      // Once the emoji is moved/resized, the box follows it so it can
+      // always be grabbed again.
+      let box = obs.box;
+      if (canAdjust && adjusted) {
+        const offset = getPersonEmojiOffsetPx(person, obs.box);
+        box = getEmojiCoverRect(
+          obs.box,
+          cfg.intensity,
+          cfg.emojiScale ?? 1,
+          offset?.x ?? 0,
+          offset?.y ?? 0
+        );
+      }
       return [
         {
           person,
           obs,
-          left: obs.box.x * scaleX,
-          top: obs.box.y * scaleY,
-          width: obs.box.width * scaleX,
-          height: obs.box.height * scaleY,
+          canAdjust,
+          adjusted,
+          left: box.x * scaleX,
+          top: box.y * scaleY,
+          width: box.width * scaleX,
+          height: box.height * scaleY,
         },
       ];
     });
   }, [displayTime, metadata, people, stageSize.height, stageSize.width]);
+
+  // Ctrl/Cmd+scroll or pinch over an emoji resizes it.
+  const pinchActiveRef = useEmojiGestures({
+    listenRef: stageRef,
+    coordsRef: stageRef,
+    enabled: showBoxes && !showBefore && manualMode === "off",
+    getTargets: () =>
+      activeOverlays
+        .filter((o) => o.canAdjust)
+        .map((o) => ({
+          id: o.person.id,
+          left: o.left,
+          top: o.top,
+          width: o.width,
+          height: o.height,
+          scale: o.person.maskConfig.emojiScale ?? 1,
+        })),
+    setScale: (id, scale) => {
+      if (useVideoStore.getState().isPlaying) setIsPlaying(false);
+      setPersonEmojiScale(id, scale);
+    },
+    attachKey: Boolean(metadata),
+  });
 
   const isDetecting =
     detectionStatus === "extracting" ||
@@ -647,6 +700,14 @@ export function VideoPlayerCanvas() {
           </div>
         ) : null}
 
+        {exportStatus === "success" ? (
+          <DownloadedBanner
+            newLabel="Edit new video"
+            onNew={clearVideoSession}
+            onDismiss={dismissExportStatus}
+          />
+        ) : null}
+
         {manualMode !== "off" ? (
           <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-primary/40 bg-background/95 px-3.5 py-1.5 text-xs font-medium shadow-md backdrop-blur-md">
             <PlusSquare className="size-3.5 text-primary" />
@@ -672,6 +733,7 @@ export function VideoPlayerCanvas() {
         className="relative flex min-h-0 flex-1 items-center justify-center p-3 sm:p-5"
       >
         <div
+          ref={stageRef}
           style={{
             width: stageSize.width || "100%",
             height: stageSize.height || "100%",
@@ -729,45 +791,59 @@ export function VideoPlayerCanvas() {
           {/* Interactive bounding box overlays */}
           {showBoxes && !showBefore && manualMode === "off" ? (
             <div className="pointer-events-none absolute inset-0">
-              {activeOverlays.map(({ person, obs, left, top, width, height }) => {
-                const isActive = person.id === activePersonId;
-                return (
-                  <button
+              {activeOverlays.map(
+                ({ person, obs, canAdjust, adjusted, left, top, width, height }) => (
+                  <FaceOverlayBox
                     key={person.id}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActivePerson(person.id);
+                    left={left}
+                    top={top}
+                    width={width}
+                    height={height}
+                    label={person.label}
+                    hidden={person.selected}
+                    highlighted={person.id === activePersonId}
+                    uncertain={obs.isUncertain}
+                    canAdjust={canAdjust}
+                    adjusted={adjusted}
+                    emojiScale={person.maskConfig.emojiScale ?? 1}
+                    pinchActiveRef={pinchActiveRef}
+                    onFocus={() => setActivePerson(person.id)}
+                    onToggleHidden={() => togglePerson(person.id)}
+                    onDragStart={() => {
+                      if (useVideoStore.getState().isPlaying) setIsPlaying(false);
+                      dragOriginRef.current = {
+                        x: person.maskConfig.emojiOffset?.x ?? 0,
+                        y: person.maskConfig.emojiOffset?.y ?? 0,
+                      };
                     }}
-                    style={{ left, top, width, height }}
-                    className={cn(
-                      "pointer-events-auto absolute rounded-md border-2 transition-colors",
-                      obs.isUncertain
-                        ? "border-amber-400 bg-amber-400/10"
-                        : isActive
-                          ? "border-primary bg-primary/10"
-                          : person.selected
-                            ? "border-white/75 hover:border-primary"
-                            : "border-dashed border-white/45 opacity-60 hover:opacity-100"
-                    )}
-                    aria-label={`Select ${person.label}`}
-                  >
-                    <span
-                      className={cn(
-                        "absolute -top-5 left-0 inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium shadow-xs",
-                        obs.isUncertain
-                          ? "bg-amber-500 text-black"
-                          : isActive
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-black/75 text-white"
-                      )}
-                    >
-                      {person.label}
-                      {obs.isUncertain ? " · Review" : ""}
-                    </span>
-                  </button>
-                );
-              })}
+                    onDragMove={(dx, dy) => {
+                      // Offset is stored relative to the box size; keep the
+                      // emoji center inside the video frame.
+                      const box = obs.box;
+                      const scaleX = stageSize.width / metadata.width;
+                      const scaleY = stageSize.height / metadata.height;
+                      const cx0 = box.x + box.width / 2;
+                      const cy0 = box.y + box.height / 2;
+                      const origin = dragOriginRef.current;
+                      const pxX = Math.min(
+                        metadata.width - cx0,
+                        Math.max(-cx0, origin.x * box.width + dx / scaleX)
+                      );
+                      const pxY = Math.min(
+                        metadata.height - cy0,
+                        Math.max(-cy0, origin.y * box.height + dy / scaleY)
+                      );
+                      setPersonEmojiOffset(
+                        person.id,
+                        pxX / Math.max(1, box.width),
+                        pxY / Math.max(1, box.height)
+                      );
+                    }}
+                    onEmojiScale={(scale) => setPersonEmojiScale(person.id, scale)}
+                    onEmojiReset={() => resetPersonEmoji(person.id)}
+                  />
+                )
+              )}
             </div>
           ) : null}
 

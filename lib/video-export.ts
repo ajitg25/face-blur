@@ -18,7 +18,10 @@ import {
   renderFrameWithFaceMasks,
   type FaceMaskItem,
 } from "@/lib/image-processing";
-import { getPersonObservationAtTime } from "@/lib/video-tracking";
+import {
+  buildPersonMaskItem,
+  getPersonObservationAtTime,
+} from "@/lib/video-tracking";
 import { formatVideoCodecLabel } from "@/lib/video-utils";
 import type { TrackedPerson, VideoExportFormat } from "@/types/video";
 
@@ -87,13 +90,7 @@ function collectMasksAtTime(
   for (const person of selectedPeople) {
     const obs = getPersonObservationAtTime(person, timestamp);
     if (!obs) continue;
-    masks.push({
-      box: obs.box,
-      effect: person.maskConfig.effect,
-      intensity: person.maskConfig.intensity,
-      solidColor: person.maskConfig.solidColor,
-      emoji: person.maskConfig.emoji,
-    });
+    masks.push(buildPersonMaskItem(person, obs.box));
   }
   return masks;
 }

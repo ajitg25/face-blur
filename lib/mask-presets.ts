@@ -26,3 +26,15 @@ export const DEFAULT_VIDEO_EFFECT: BlurEffect = "emoji";
 export const DEFAULT_VIDEO_INTENSITY = 72;
 export const DEFAULT_VIDEO_SOLID_COLOR = "#0f172a";
 export const DEFAULT_VIDEO_EMOJI = "😊";
+
+/** Short human label for a face's style, e.g. "Emoji 😊" or "Blur 72%". */
+export function describeMaskStyle(style: {
+  effect: BlurEffect;
+  intensity: number;
+  emoji: string;
+}): string {
+  if (style.effect === "emoji") return `Emoji ${style.emoji}`;
+  if (style.effect === "blur") return `Blur ${style.intensity}%`;
+  if (style.effect === "pixelate") return `Pixelate ${style.intensity}%`;
+  return "Solid cover";
+}
