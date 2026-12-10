@@ -4,6 +4,7 @@ export type BlogCategory =
   | "Social Media Privacy"
   | "Security & Redaction"
   | "Video & Creators"
+  | "How It Works"
   | "Metadata & Files";
 
 export type BlogBlock =
