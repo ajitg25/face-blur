@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 
 import { Logo } from "@/components/logo";
+import { isChatEnabled } from "@/lib/chat/flag";
 
 export function Footer() {
   return (
@@ -32,6 +33,14 @@ export function Footer() {
           >
             Blog
           </Link>
+          {isChatEnabled() && (
+            <Link
+              href="/chat"
+              className="transition-colors hover:text-foreground"
+            >
+              Stranger chat
+            </Link>
+          )}
           <Link
             href="/#features"
             className="transition-colors hover:text-foreground"
