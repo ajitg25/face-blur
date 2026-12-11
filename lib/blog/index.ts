@@ -1,3 +1,6 @@
+import { isChatEnabled } from "@/lib/chat/flag";
+
+import { CHAT_POSTS } from "./chat-posts";
 import { ENGINEERING_POSTS } from "./engineering-posts";
 import { HOWTO_POSTS } from "./howto-posts";
 import { BLOG_POSTS as GUIDE_POSTS } from "./posts";
@@ -11,6 +14,8 @@ const BLOG_POSTS: readonly BlogPost[] = [
   ...GUIDE_POSTS,
   ...HOWTO_POSTS,
   ...ENGINEERING_POSTS,
+  // Chat posts link to /chat, so they go away with CHAT_ENABLED=false.
+  ...(isChatEnabled() ? CHAT_POSTS : []),
 ];
 
 /** Returns all blog posts sorted newest first. */

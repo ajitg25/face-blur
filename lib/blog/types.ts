@@ -5,7 +5,8 @@ export type BlogCategory =
   | "Security & Redaction"
   | "Video & Creators"
   | "How It Works"
-  | "Metadata & Files";
+  | "Metadata & Files"
+  | "Anonymous Chat";
 
 export type BlogBlock =
   | {
