@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
+import { CHANNEL_PREFIX } from "@/lib/chat/channels";
 import { isChatEnabled } from "@/lib/chat/flag";
 
 /**
@@ -13,7 +14,7 @@ import { isChatEnabled } from "@/lib/chat/flag";
  * client, so it adds no extra connection there.
  */
 
-const CHANNEL = "maskit-site";
+const CHANNEL = `${CHANNEL_PREFIX}-site`;
 
 let count: number | null = null;
 let channel: RealtimeChannel | null = null;

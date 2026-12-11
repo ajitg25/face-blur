@@ -3,7 +3,7 @@ import Link from "next/link";
 import { InfoPage, ProseSection, RELATED } from "@/components/landing/InfoPage";
 import { Privacy } from "@/components/landing/Privacy";
 import { createBreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd";
-import { isChatEnabled } from "@/lib/chat/flag";
+import { areLettersEnabled, isChatEnabled } from "@/lib/chat/flag";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SITE_URL } from "@/lib/site";
 
@@ -34,11 +34,11 @@ export default function PrivacyPage() {
 
         <ProseSection title="Location and camera data (EXIF)">
           <p>
-            Photos from phones usually carry hidden EXIF data: GPS
-            coordinates, the camera model and when the photo was taken. When
-            you download from Maskit, the image is drawn fresh onto a clean
-            canvas, so none of that data is copied into the exported file. Read
-            more in our guide to{" "}
+            Photos from phones usually carry hidden EXIF data: GPS coordinates,
+            the camera model and when the photo was taken. When you download
+            from Maskit, the image is drawn fresh onto a clean canvas, so none
+            of that data is copied into the exported file. Read more in our
+            guide to{" "}
             <Link href="/blog/exif-metadata-gps-photo-privacy">
               EXIF metadata and GPS privacy
             </Link>
@@ -50,9 +50,9 @@ export default function PrivacyPage() {
           <p>
             We use Vercel Web Analytics and Google Analytics to see how many
             people visit and which features they use. Alongside page views, we
-            record a few
-            anonymous events, for example that an image was exported as a PNG
-            with three faces hidden, or that a video was exported as MP4.
+            record a few anonymous events, for example that an image was
+            exported as a PNG with three faces hidden, or that a video was
+            exported as MP4.
           </p>
           <ul>
             <li>
@@ -69,11 +69,11 @@ export default function PrivacyPage() {
         {chat && (
           <ProseSection title="Stranger chat">
             <p>
-              <Link href="/chat">Stranger chat</Link> is the one part of
-              Maskit that sends something off your device, because messages
-              have to reach the other person. They are passed along live
-              through our realtime provider (Supabase) and are never stored.
-              When the chat ends, they&apos;re gone.
+              <Link href="/chat">Stranger chat</Link> is the one part of Maskit
+              that sends something off your device, because messages have to
+              reach the other person. They are passed along live through our
+              realtime provider (Supabase) and are never stored. When the chat
+              ends, they&apos;re gone.
             </p>
             <p>
               Photos and selfies you share there are masked on your device
@@ -84,10 +84,21 @@ export default function PrivacyPage() {
             <p>
               If you leave &ldquo;show my country&rdquo; on, the stranger sees
               your country flag. It comes from the country our host (Vercel)
-              detects for your connection; your IP address itself is never
-              shown to anyone or stored. Turn it off before you start and they
-              see 🌍 instead.
+              detects for your connection; your IP address itself is never shown
+              to anyone or stored. Turn it off before you start and they see 🌍
+              instead.
             </p>
+            {areLettersEnabled() && (
+              <p>
+                <strong>Letters for the next stranger.</strong> While you wait
+                for a match you can leave a short letter (240 characters, no
+                links or contact details). This is the one thing in chat that is
+                stored: it&apos;s kept in our database (Supabase) until exactly
+                one person opens it, then deleted straight away. Letters nobody
+                opens are deleted after 30 days. We store the text and, only if
+                you chose to show it, your country code. Nothing else about you.
+              </p>
+            )}
             <p>
               <strong>What you share is your responsibility.</strong> We
               don&apos;t save chats, photos or any details about who you talked

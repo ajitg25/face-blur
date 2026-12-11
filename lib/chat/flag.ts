@@ -6,3 +6,8 @@
 export function isChatEnabled(): boolean {
   return process.env.CHAT_ENABLED !== "false";
 }
+
+/** Letters for the next stranger; off until LETTERS_ENABLED=true. */
+export function areLettersEnabled(): boolean {
+  return isChatEnabled() && process.env.LETTERS_ENABLED === "true";
+}

@@ -29,9 +29,10 @@ import {
 } from "@/lib/chat/chatImage";
 import { isCountryCode } from "@/lib/chat/country";
 import { isChatMask, randomMask, type ChatMask } from "@/lib/chat/masks";
+import { CHANNEL_PREFIX } from "@/lib/chat/channels";
 import { getChatClient } from "@/lib/chat/supabase";
 
-const LOBBY_CHANNEL = "maskit-lobby";
+const LOBBY_CHANNEL = `${CHANNEL_PREFIX}-lobby`;
 /** How long to wait for the matched stranger to show up in the room. */
 const NO_SHOW_TIMEOUT_MS = 8000;
 /** How long an unanswered invite blocks sending another one. */

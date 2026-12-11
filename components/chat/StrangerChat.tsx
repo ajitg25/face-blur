@@ -21,12 +21,15 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { countryFlag, countryName } from "@/lib/chat/country";
 import { CHAT_MASKS } from "@/lib/chat/masks";
+import { areLettersEnabled } from "@/lib/chat/flag";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat/messages";
 import { cn } from "@/lib/utils";
 
 import { ChatBackdrop } from "./ChatBackdrop";
 import { CameraCapture } from "./CameraCapture";
+import { EmojiPicker } from "./EmojiPicker";
 import { ImageShareDialog } from "./ImageShareDialog";
+import { LettersCard } from "./LettersCard";
 import { OnlineBadge } from "./OnlineBadge";
 import { useStrangerChat, type SendResult } from "./useStrangerChat";
 
@@ -37,13 +40,14 @@ const CREATOR_X_URL = "https://x.com/unfiltered_ajit";
 const LIME =
   "bg-[oklch(0.9_0.21_128)] text-[oklch(0.24_0.05_135)] hover:bg-[oklch(0.86_0.21_128)]";
 
-const SEND_ERRORS: Record<Exclude<SendResult, { ok: true }>["reason"], string> = {
-  empty: "",
-  "too-long": `keep it under ${MAX_MESSAGE_LENGTH} characters.`,
-  link: "links get blocked here. keeps everyone safe.",
-  "too-fast": "slow down a sec.",
-  offline: "you're not connected to anyone.",
-};
+const SEND_ERRORS: Record<Exclude<SendResult, { ok: true }>["reason"], string> =
+  {
+    empty: "",
+    "too-long": `keep it under ${MAX_MESSAGE_LENGTH} characters.`,
+    link: "links get blocked here. keeps everyone safe.",
+    "too-fast": "slow down a sec.",
+    offline: "you're not connected to anyone.",
+  };
 
 const RULES = [
   ["🫶", "be nice. hit report if they're not."],
@@ -86,7 +90,10 @@ export function StrangerChat() {
   const [draft, setDraft] = useState("");
   const [sendError, setSendError] = useState("");
   const [confirmNext, setConfirmNext] = useState(false);
-  const [pickedPhoto, setPickedPhoto] = useState<{ file: File; key: number } | null>(null);
+  const [pickedPhoto, setPickedPhoto] = useState<{
+    file: File;
+    key: number;
+  } | null>(null);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [cameraKey, setCameraKey] = useState<number | null>(null);
@@ -116,10 +123,29 @@ export function StrangerChat() {
     }
   };
 
+  /** Put an emoji at the cursor (or replace the selection), keep typing. */
+  const insertEmoji = (emoji: string) => {
+    const el = inputRef.current;
+    const start = el?.selectionStart ?? draft.length;
+    const end = el?.selectionEnd ?? draft.length;
+    const next = draft.slice(0, start) + emoji + draft.slice(end);
+    if (next.length > MAX_MESSAGE_LENGTH) return;
+    setDraft(next);
+    setSendError("");
+    chat.notifyTyping();
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const caret = start + emoji.length;
+      el.setSelectionRange(caret, caret);
+    });
+  };
+
   const sendPhoto = async (dataUrl: string): Promise<string | null> => {
     const result = await chat.sendImage(dataUrl);
     if (result.ok) return null;
-    if (result.reason === "too-fast") return "one pic every 5 seconds. try again in a sec.";
+    if (result.reason === "too-fast")
+      return "one pic every 5 seconds. try again in a sec.";
     if (result.reason === "offline") return "they're gone, so it wasn't sent.";
     return "couldn't send that one. try another pic.";
   };
@@ -270,6 +296,8 @@ export function StrangerChat() {
                   it all happens in your browser. no chats, pics or names are
                   saved anywhere: messages pass through live and vanish when the
                   chat ends.
+                  {areLettersEnabled() &&
+                    " the only exception is a letter you choose to leave for the next stranger, kept until one person reads it."}
                 </p>
                 <p className="mt-3 font-semibold">
                   🫵 your chat, your responsibility
@@ -286,7 +314,9 @@ export function StrangerChat() {
                   onCheckedChange={(v) => setAgreed(v === true)}
                   className="mt-1"
                 />
-                <span>i&apos;m 18+ and i&apos;ll treat strangers with respect.</span>
+                <span>
+                  i&apos;m 18+ and i&apos;ll treat strangers with respect.
+                </span>
               </label>
 
               {chat.error && (
@@ -297,7 +327,7 @@ export function StrangerChat() {
                 size="lg"
                 className={cn(
                   "h-12 w-full rounded-xl text-base font-semibold sm:w-auto sm:px-7",
-                  LIME
+                  LIME,
                 )}
                 disabled={!agreed}
                 onClick={chat.findStranger}
@@ -309,7 +339,7 @@ export function StrangerChat() {
             </div>
           </div>
         ) : chat.status === "searching" || chat.status === "connecting" ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 px-5 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6 text-center">
             <OnlineBadge />
             <MaskSlot />
             <div className="space-y-1">
@@ -333,6 +363,12 @@ export function StrangerChat() {
             >
               cancel
             </Button>
+            {chat.status === "searching" && areLettersEnabled() && (
+              <LettersCard
+                showCountry={chat.showCountry}
+                accentClassName={LIME}
+              />
+            )}
           </div>
         ) : null}
 
@@ -355,7 +391,7 @@ export function StrangerChat() {
                     key={m.id}
                     className={cn(
                       "flex items-end gap-2",
-                      m.from === "me" ? "justify-end" : "justify-start"
+                      m.from === "me" ? "justify-end" : "justify-start",
                     )}
                   >
                     {m.from === "stranger" && (
@@ -367,7 +403,7 @@ export function StrangerChat() {
                       <div
                         className={cn(
                           "relative max-w-[70%] overflow-hidden rounded-2xl border border-border bg-card sm:max-w-[300px]",
-                          m.from === "me" ? "rounded-br-md" : "rounded-bl-md"
+                          m.from === "me" ? "rounded-br-md" : "rounded-bl-md",
                         )}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element -- in-memory data URL */}
@@ -382,7 +418,7 @@ export function StrangerChat() {
                             "block max-h-80 w-full object-cover transition-[filter] duration-200",
                             m.from === "stranger" &&
                               !revealed.has(m.id) &&
-                              "scale-110 blur-2xl"
+                              "scale-110 blur-2xl",
                           )}
                         />
                         {m.from === "stranger" && !revealed.has(m.id) && (
@@ -401,22 +437,22 @@ export function StrangerChat() {
                         )}
                       </div>
                     ) : (
-                    <p
-                      className={cn(
-                        "max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] whitespace-pre-wrap break-words",
-                        m.from === "me"
-                          ? cn("rounded-br-md", LIME)
-                          : "rounded-bl-md border border-border bg-card text-foreground"
-                      )}
-                    >
-                      <span className="sr-only">
-                        {m.from === "me" ? "You: " : "Stranger: "}
-                      </span>
-                      {m.text}
-                    </p>
+                      <p
+                        className={cn(
+                          "max-w-[78%] rounded-2xl px-3.5 py-2 text-[15px] whitespace-pre-wrap break-words",
+                          m.from === "me"
+                            ? cn("rounded-br-md", LIME)
+                            : "rounded-bl-md border border-border bg-card text-foreground",
+                        )}
+                      >
+                        <span className="sr-only">
+                          {m.from === "me" ? "You: " : "Stranger: "}
+                        </span>
+                        {m.text}
+                      </p>
                     )}
                   </div>
-                )
+                ),
               )}
               {chat.strangerTyping && (
                 <div className="flex items-end gap-2">
@@ -481,29 +517,39 @@ export function StrangerChat() {
                 >
                   <Camera />
                 </Button>
-                <textarea
-                  ref={inputRef}
-                  rows={1}
-                  value={draft}
-                  maxLength={MAX_MESSAGE_LENGTH}
-                  disabled={chat.status !== "chatting"}
-                  placeholder={
-                    chat.status === "chatting" ? "say something…" : "chat ended"
-                  }
-                  aria-label="Message"
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    setSendError("");
-                    if (e.target.value) chat.notifyTyping();
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      send();
+                <div className="relative flex min-w-0 flex-1">
+                  <textarea
+                    ref={inputRef}
+                    rows={1}
+                    value={draft}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    disabled={chat.status !== "chatting"}
+                    placeholder={
+                      chat.status === "chatting"
+                        ? "say something…"
+                        : "chat ended"
                     }
-                  }}
-                  className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-xl border border-input bg-card px-3 py-2 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
-                />
+                    aria-label="Message"
+                    onChange={(e) => {
+                      setDraft(e.target.value);
+                      setSendError("");
+                      if (e.target.value) chat.notifyTyping();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        send();
+                      }
+                    }}
+                    className="field-sizing-content max-h-32 min-h-10 w-full resize-none rounded-xl border border-input bg-card py-2 pr-10 pl-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                  />
+                  <div className="absolute right-1 bottom-1">
+                    <EmojiPicker
+                      disabled={chat.status !== "chatting"}
+                      onPick={insertEmoji}
+                    />
+                  </div>
+                </div>
                 <Button
                   className={cn("size-10 shrink-0 rounded-xl", LIME)}
                   aria-label="Send"

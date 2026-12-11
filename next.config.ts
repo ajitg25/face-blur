@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
     // Feature flag for stranger chat: set CHAT_ENABLED=false and redeploy
     // to hide /chat (404) and every chat entry point. Unset means on.
     CHAT_ENABLED: process.env.CHAT_ENABLED ?? "",
+    // Only the live production site uses the real chat rooms. Local dev,
+    // local production builds and Vercel previews get their own, so tests
+    // can never be matched with (or counted as) real visitors.
+    CHAT_CHANNEL_PREFIX:
+      process.env.VERCEL_ENV === "production" ? "maskit" : "maskit-dev",
+    // "Leave a letter for the next stranger". Needs the maskit_letters table
+    // and SUPABASE_SECRET_KEY on the server; off until set to "true".
+    LETTERS_ENABLED: process.env.LETTERS_ENABLED ?? "",
   },
   turbopack: {
     rules: {

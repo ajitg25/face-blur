@@ -5,6 +5,8 @@
  * snapshots, the invite/accept handshake in useStrangerChat sorts it out.
  */
 
+import { CHANNEL_PREFIX } from "@/lib/chat/channels";
+
 export interface LobbyEntry {
   id: string;
   /** ms epoch when this person started searching; older goes first. */
@@ -41,7 +43,9 @@ export function computePairs(entries: LobbyEntry[]): Map<string, string> {
 
 /** Same name on both sides regardless of who computes it. */
 export function roomName(a: string, b: string): string {
-  return a < b ? `maskit-room:${a}:${b}` : `maskit-room:${b}:${a}`;
+  return a < b
+    ? `${CHANNEL_PREFIX}-room:${a}:${b}`
+    : `${CHANNEL_PREFIX}-room:${b}:${a}`;
 }
 
 /** Turn a Supabase presenceState() object into lobby entries. */
