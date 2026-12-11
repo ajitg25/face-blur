@@ -8,6 +8,7 @@ import {
   Dices,
   Eye,
   Flag,
+  MessageSquareHeart,
   ImagePlus,
   SendHorizontal,
   SkipForward,
@@ -26,6 +27,9 @@ import { CameraCapture } from "./CameraCapture";
 import { ImageShareDialog } from "./ImageShareDialog";
 import { OnlineBadge } from "./OnlineBadge";
 import { useStrangerChat, type SendResult } from "./useStrangerChat";
+
+/** Where "feedback" goes: the creator's X profile. */
+const CREATOR_X_URL = "https://x.com/unfiltered_ajit";
 
 /** The one accent colour of the chat: acid lime with dark ink on top. */
 const LIME =
@@ -162,6 +166,17 @@ export function StrangerChat() {
               <span className="hidden sm:inline">report</span>
             </Button>
           )}
+          <a
+            href={CREATOR_X_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Send feedback to the creator on X"
+            title="tell the creator what you think"
+            className="inline-flex h-7 items-center gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-3.5"
+          >
+            <MessageSquareHeart />
+            <span className="hidden sm:inline">feedback</span>
+          </a>
           <ThemeToggle />
         </div>
       </header>
