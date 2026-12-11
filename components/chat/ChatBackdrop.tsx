@@ -59,7 +59,12 @@ export function ChatBackdrop({ quiet }: { quiet: boolean }) {
           <span
             key={s.e}
             className={cn("absolute", stickerClass(s))}
-            style={{ top: s.top, left: s.left, rotate: `${s.r}deg` }}
+            style={{
+              top: s.top,
+              // keep the whole sticker on screen on narrow windows
+              left: `clamp(2.5rem, ${s.left}, calc(100% - 2.5rem))`,
+              rotate: `${s.r}deg`,
+            }}
           >
             {s.e}
           </span>

@@ -151,6 +151,9 @@ export function StrangerChat() {
     return "couldn't send that one. try another pic.";
   };
 
+  const skipLabel =
+    chat.status === "ended" ? "new chat" : confirmNext ? "u sure?" : "skip";
+
   const onNext = () => {
     if (chat.status !== "chatting" || confirmNext) {
       setConfirmNext(false);
@@ -487,18 +490,22 @@ export function StrangerChat() {
               {sendError && (
                 <p className="pb-2 text-xs text-destructive">{sendError}</p>
               )}
-              <div className="flex items-end gap-2">
+              <div className="flex items-end gap-1.5 sm:gap-2">
                 <Button
                   variant={confirmNext ? "destructive" : "outline"}
-                  className="h-10 shrink-0 rounded-xl"
+                  className={cn(
+                    "h-10 shrink-0 rounded-xl",
+                    // phones: plain "skip" is icon-only so the textbox has room
+                    skipLabel === "skip" && "max-sm:w-10 max-sm:px-0",
+                  )}
                   onClick={onNext}
                 >
                   <SkipForward />
-                  {chat.status === "ended"
-                    ? "new chat"
-                    : confirmNext
-                      ? "u sure?"
-                      : "skip"}
+                  <span
+                    className={cn(skipLabel === "skip" && "max-sm:sr-only")}
+                  >
+                    {skipLabel}
+                  </span>
                 </Button>
                 <input
                   ref={photoInputRef}
@@ -557,7 +564,7 @@ export function StrangerChat() {
                         send();
                       }
                     }}
-                    className="field-sizing-content max-h-32 min-h-10 w-full resize-none rounded-xl border border-input bg-card py-2 pr-10 pl-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                    className="field-sizing-content max-h-32 min-h-10 w-full resize-none rounded-xl border border-input bg-card py-2 pr-10 pl-3 text-[15px] placeholder:whitespace-nowrap outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
                   />
                   <div className="absolute right-1 bottom-1">
                     <EmojiPicker
