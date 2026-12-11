@@ -59,6 +59,21 @@ function MaskSlot() {
   );
 }
 
+/** Hardcoded live count for now (not a real measurement). */
+const LIVE_COUNT = 5;
+
+function LiveBadge() {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium tabular-nums">
+      <span className="relative flex size-2">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
+        <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+      </span>
+      {LIVE_COUNT} live
+    </span>
+  );
+}
+
 function TypingDots() {
   return (
     <span className="inline-flex gap-0.5 align-middle">
@@ -248,10 +263,12 @@ export function StrangerChat() {
                 find a stranger
                 <ArrowRight />
               </Button>
+              <LiveBadge />
             </div>
           </div>
         ) : chat.status === "searching" || chat.status === "connecting" ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-5 text-center">
+            <LiveBadge />
             <MaskSlot />
             <div className="space-y-1">
               <p className="text-xl font-semibold">
