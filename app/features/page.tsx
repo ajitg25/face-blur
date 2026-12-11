@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Features } from "@/components/landing/Features";
 import { InfoPage, ProseSection, RELATED } from "@/components/landing/InfoPage";
 import { createBreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd";
+import { isChatEnabled } from "@/lib/chat/flag";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Features: Blur, Pixelate or Emoji-Mask Faces";
-const DESCRIPTION =
-  "Everything Maskit can do: automatic face detection, four masking styles, per-face control, manual boxes, and PNG, JPEG, MP4 or WebM export, all in your browser.";
+const DESCRIPTION = isChatEnabled()
+  ? "Everything Maskit can do: automatic face detection, four masking styles, photo and video export, and anonymous stranger chat with masked selfies."
+  : "Everything Maskit can do: automatic face detection, four masking styles, per-face control, manual boxes, and PNG, JPEG, MP4 or WebM export, all in your browser.";
 
 export const metadata = pageMetadata("/features", TITLE, DESCRIPTION);
 
@@ -44,7 +46,11 @@ export default function FeaturesPage() {
         crumb="Features"
         title="Blur, pixelate or emoji-mask faces, right in your browser"
         lead="Maskit finds every face in a photo or video for you, then lets you choose how each one is hidden. Nothing is uploaded, and there's no account or watermark."
-        related={[RELATED.howItWorks, RELATED.privacy, RELATED.video]}
+        related={
+          isChatEnabled()
+            ? [RELATED.chat, RELATED.howItWorks, RELATED.video]
+            : [RELATED.howItWorks, RELATED.privacy, RELATED.video]
+        }
       >
         <Features />
 
@@ -80,6 +86,40 @@ export default function FeaturesPage() {
             <Link href="/video">video face blur tool</Link>.
           </p>
         </ProseSection>
+
+        {isChatEnabled() && (
+          <ProseSection title="Stranger chat">
+            <p>
+              Talk one to one with a random stranger, with no sign up and no
+              name. You each get a random emoji as your mask, and you can skip
+              to someone new whenever you like. Start on the{" "}
+              <Link href="/chat">stranger chat page</Link>.
+            </p>
+            <ul>
+              <li>
+                <strong>Masked photos and selfies:</strong> pick a photo or
+                snap one with your camera. Every face is covered with your emoji
+                on your device, you can drag, swap or remove it, and only the
+                masked version is sent after you approve it.
+              </li>
+              <li>
+                <strong>Safer by default:</strong> links are blocked, photos
+                from the other person stay blurred until you tap them, and
+                report ends the chat and stops you being matched with that
+                person again this session.
+              </li>
+              <li>
+                <strong>Optional country flag:</strong> show the stranger which
+                country you&apos;re in, or switch it off and they see a globe.
+              </li>
+              <li>
+                <strong>Nothing stored:</strong> messages and photos pass
+                through live and are gone when the chat ends. It&apos;s text and
+                photos only, with no webcam video.
+              </li>
+            </ul>
+          </ProseSection>
+        )}
       </InfoPage>
     </>
   );

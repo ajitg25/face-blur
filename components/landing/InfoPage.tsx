@@ -133,6 +133,11 @@ export const RELATED = {
     label: "FAQ",
     description: "Answers about uploads, EXIF, reversing blur, partial masking and video audio.",
   },
+  chat: {
+    href: "/chat",
+    label: "Stranger chat",
+    description: "Talk to a random stranger with an emoji mask. Photos get faces masked before they're sent.",
+  },
   video: {
     href: "/video",
     label: "Blur faces in video",
