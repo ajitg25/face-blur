@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Camera,
   Dices,
   Eye,
   Flag,
@@ -21,6 +22,7 @@ import { MAX_MESSAGE_LENGTH } from "@/lib/chat/messages";
 import { cn } from "@/lib/utils";
 
 import { ChatBackdrop } from "./ChatBackdrop";
+import { CameraCapture } from "./CameraCapture";
 import { ImageShareDialog } from "./ImageShareDialog";
 import { useStrangerChat, type SendResult } from "./useStrangerChat";
 
@@ -80,6 +82,7 @@ export function StrangerChat() {
   const [pickedPhoto, setPickedPhoto] = useState<{ file: File; key: number } | null>(null);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const [cameraKey, setCameraKey] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -390,6 +393,17 @@ export function StrangerChat() {
                 >
                   <ImagePlus />
                 </Button>
+                <Button
+                  variant="outline"
+                  size="icon-lg"
+                  className="size-10 shrink-0 rounded-xl"
+                  aria-label="Take a selfie (your face gets masked)"
+                  title="snap a selfie, your face gets masked"
+                  disabled={chat.status !== "chatting"}
+                  onClick={() => setCameraKey(Date.now())}
+                >
+                  <Camera />
+                </Button>
                 <textarea
                   ref={inputRef}
                   rows={1}
@@ -426,6 +440,16 @@ export function StrangerChat() {
           </>
         )}
       </main>
+
+      <CameraCapture
+        key={cameraKey ?? "closed"}
+        open={cameraKey !== null}
+        onClose={() => setCameraKey(null)}
+        onCapture={(file) => {
+          setCameraKey(null);
+          setPickedPhoto({ file, key: Date.now() });
+        }}
+      />
 
       <ImageShareDialog
         key={pickedPhoto?.key ?? "none"}
