@@ -1,4 +1,5 @@
 import { getAllBlogPosts } from "@/lib/blog";
+import { isChatEnabled } from "@/lib/chat/flag";
 import { HOME_FAQS, VIDEO_FAQS } from "@/lib/faq-data";
 import { SITE_URL } from "@/lib/site";
 
@@ -22,7 +23,7 @@ export function GET() {
 
 - [Blur faces in photos](${SITE_URL}/): upload a photo, faces are found automatically, pick an effect per face, download.
 - [Blur faces in videos](${SITE_URL}/video): upload a video, each face is tracked across frames, pick an effect per face, export.
-
+${isChatEnabled() ? `- [Stranger chat](${SITE_URL}/chat): free one to one chat with a random stranger, no sign up. Each person wears an emoji mask, faces in shared photos are masked on the device before sending, and chats are not stored.\n` : ""}
 ## About
 
 - [Features](${SITE_URL}/features): masking styles, photo and video options, export formats.

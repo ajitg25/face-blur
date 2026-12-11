@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getAllBlogPosts, SITE_URL } from "@/lib/blog";
+import { isChatEnabled } from "@/lib/chat/flag";
 
 const LAST_MODIFIED = "2026-12-11";
 
@@ -20,6 +21,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    ...(isChatEnabled()
+      ? [
+          {
+            url: `${SITE_URL}/chat`,
+            lastModified: LAST_MODIFIED,
+            changeFrequency: "weekly" as const,
+            priority: 0.8,
+          },
+        ]
+      : []),
     ...(["/features", "/how-it-works", "/privacy", "/faq"] as const).map(
       (path) => ({
         url: `${SITE_URL}${path}`,
