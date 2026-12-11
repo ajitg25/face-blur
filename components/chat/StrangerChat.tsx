@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { ChatBackdrop } from "./ChatBackdrop";
 import { CameraCapture } from "./CameraCapture";
 import { ImageShareDialog } from "./ImageShareDialog";
+import { OnlineBadge } from "./OnlineBadge";
 import { useStrangerChat, type SendResult } from "./useStrangerChat";
 
 /** The one accent colour of the chat: acid lime with dark ink on top. */
@@ -55,21 +56,6 @@ function MaskSlot() {
   return (
     <span className="grid size-24 place-items-center rounded-3xl border-2 border-foreground/10 bg-card text-6xl shadow-[0_4px_0_0] shadow-foreground/10">
       {CHAT_MASKS[i]}
-    </span>
-  );
-}
-
-/** Hardcoded live count for now (not a real measurement). */
-const LIVE_COUNT = 5;
-
-function LiveBadge() {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium tabular-nums">
-      <span className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
-        <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-      </span>
-      {LIVE_COUNT} live
     </span>
   );
 }
@@ -263,12 +249,12 @@ export function StrangerChat() {
                 find a stranger
                 <ArrowRight />
               </Button>
-              <LiveBadge />
+              <OnlineBadge className="ml-0.5" />
             </div>
           </div>
         ) : chat.status === "searching" || chat.status === "connecting" ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-5 text-center">
-            <LiveBadge />
+            <OnlineBadge />
             <MaskSlot />
             <div className="space-y-1">
               <p className="text-xl font-semibold">

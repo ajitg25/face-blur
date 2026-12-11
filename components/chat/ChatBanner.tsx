@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 
 import { ChatLaunchButton } from "@/components/chat/ChatLaunchButton";
+import { OnlineBadge } from "@/components/chat/OnlineBadge";
 
 const FACES = ["😎", "👽", "🐸"] as const;
 
@@ -25,6 +26,7 @@ export function ChatBanner() {
         </span>
         Now you can chat anonymously
       </p>
+      <OnlineBadge className="border-background/20 bg-background/10 text-background" />
       <ChatLaunchButton className="h-9 border-background/20 px-3.5">
         Chat now
         <ArrowRight className="size-4" />
