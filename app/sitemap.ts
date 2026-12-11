@@ -20,6 +20,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    ...(["/features", "/how-it-works", "/privacy", "/faq"] as const).map(
+      (path) => ({
+        url: `${SITE_URL}${path}`,
+        lastModified: LAST_MODIFIED,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })
+    ),
     {
       url: `${SITE_URL}/blog`,
       lastModified: LAST_MODIFIED,

@@ -23,6 +23,13 @@ export function GET() {
 - [Blur faces in photos](${SITE_URL}/): upload a photo, faces are found automatically, pick an effect per face, download.
 - [Blur faces in videos](${SITE_URL}/video): upload a video, each face is tracked across frames, pick an effect per face, export.
 
+## About
+
+- [Features](${SITE_URL}/features): masking styles, photo and video options, export formats.
+- [How it works](${SITE_URL}/how-it-works): the four steps and what runs on the device.
+- [Privacy](${SITE_URL}/privacy): what stays local, EXIF removal, what analytics record.
+- [FAQ](${SITE_URL}/faq): common questions about uploads, EXIF, reversing blur and video.
+
 ## Guides
 
 ${posts.map((p) => `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.description}`).join("\n")}
