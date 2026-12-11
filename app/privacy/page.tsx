@@ -90,14 +90,17 @@ export default function PrivacyPage() {
             </p>
             {areLettersEnabled() && (
               <p>
-                <strong>Letters for the next stranger.</strong> While you wait
-                for a match you can leave a short letter (240 characters, no
-                links or contact details). This is the one thing in chat that is
-                stored: it&apos;s kept in our database (Supabase) until exactly
-                one person opens it, then deleted straight away. Letters nobody
-                opens are deleted after 30 days. We store the text and, only if
-                you chose to show it, your country code. Nothing else about you.
-              </p>
+                <strong>Letters for strangers.</strong> While you wait for a
+              match you can leave a short letter (240 characters, no links or
+              contact details). This is the one thing in chat that is stored.
+              Letters are kept in our database (Supabase), and the newest one
+              is shown to people who open the mailbox while they wait, so many
+              strangers may read yours. We store the text, when it was left,
+              how many times it was opened and, only if you chose to show it,
+              your country code. Nothing else about you, so we can&apos;t tell
+              which letter is yours. Don&apos;t put anything in a letter you
+              wouldn&apos;t want strangers to read.
+            </p>
             )}
             <p>
               <strong>What you share is your responsibility.</strong> We

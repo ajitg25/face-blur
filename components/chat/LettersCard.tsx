@@ -12,6 +12,8 @@ import {
 } from "@/lib/chat/letters";
 import { cn } from "@/lib/utils";
 
+import { LETTER_SENT_EVENT } from "./LettersCount";
+
 /** How long someone waits for a match before the mailbox shows up. */
 const SHOW_AFTER_MS = 8000;
 const MINE_KEY = "maskit-my-letters";
@@ -43,7 +45,7 @@ function rememberMine(id: string) {
 
 /**
  * "Leave a letter for the next stranger" while waiting for a match. Letters
- * are kept on the server until exactly one person opens them, then deleted.
+ * are kept; opening the mailbox shows the newest one (never your own).
  */
 export function LettersCard({
   showCountry,
@@ -100,6 +102,7 @@ export function LettersCard({
       const data = (await res.json()) as { id?: string; error?: string };
       if (!res.ok || !data.id) throw new Error(data.error || "couldn't send it.");
       rememberMine(data.id);
+      window.dispatchEvent(new Event(LETTER_SENT_EVENT));
       setDraft("");
       setMode({ kind: "sent" });
     } catch (err) {
@@ -130,8 +133,8 @@ export function LettersCard({
         <div className="space-y-3">
           <p className="text-lg font-semibold">taking a while? 💌</p>
           <p className="text-sm text-muted-foreground">
-            open a letter a stranger left, or leave one for the next person.
-            you stay in line for a chat either way.
+            read the newest letter a stranger left, or leave one for the next
+            person. you stay in line for a chat either way.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="h-10 rounded-xl" onClick={open}>
@@ -160,7 +163,7 @@ export function LettersCard({
             {mode.letter.body}
           </blockquote>
           <p className="text-xs text-muted-foreground">
-            read by exactly one person: you. it&apos;s gone now.
+            the newest letter in the mailbox.
           </p>
           {writeButton("leave one for the next stranger")}
         </div>
@@ -170,7 +173,7 @@ export function LettersCard({
         <div className="space-y-3">
           <p className="text-lg font-semibold">the mailbox is empty 📭</p>
           <p className="text-sm text-muted-foreground">
-            be the first to leave one. someone will open it soon.
+            be the first to leave one. the next stranger will read it.
           </p>
           {writeButton("write one")}
         </div>
@@ -198,7 +201,8 @@ export function LettersCard({
           />
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>
-              no links, @handles or contact info.{" "}
+              no links, @handles or contact info. strangers who open the
+              mailbox will read it.{" "}
               {showCountry ? "only your country is shown." : "your country stays hidden."}
             </span>
             <span className="tabular-nums">
@@ -220,8 +224,8 @@ export function LettersCard({
         <div className="space-y-2">
           <p className="text-lg font-semibold">sent ✉️</p>
           <p className="text-sm text-muted-foreground">
-            it&apos;ll be read by exactly one stranger. you&apos;re still in line
-            for a chat.
+            the next strangers to open the mailbox will read it. you&apos;re
+            still in line for a chat.
           </p>
         </div>
       )}

@@ -6,9 +6,22 @@ import {
   rateLimited,
 } from "@/lib/chat/letters-server";
 
-/** Most letters waiting at once; stops the mailbox being flooded. */
-const MAX_WAITING = 2000;
 const noStore = { "Cache-Control": "private, no-store" };
+
+/** How many letters have been left in total, for the "letters passed" counter. */
+export async function GET() {
+  if (!areLettersEnabled()) return new Response(null, { status: 404 });
+  const db = getLettersAdmin();
+  if (!db) return Response.json({ count: null }, { headers: noStore });
+  const { count, error } = await db
+    .from("maskit_letters")
+    .select("id", { count: "exact", head: true });
+  return Response.json(
+    { count: error ? null : (count ?? 0) },
+    // Shared by everyone, so let the CDN serve it for a minute.
+    { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+  );
+}
 
 /** Leave a letter for the next stranger. */
 export async function POST(request: Request) {
@@ -32,22 +45,6 @@ export async function POST(request: Request) {
     return Response.json(
       { error: "one letter a minute. take a breath." },
       { status: 429, headers: noStore }
-    );
-  }
-
-  // Clear out letters nobody opened within 30 days.
-  await db
-    .from("maskit_letters")
-    .delete()
-    .lt("created_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
-
-  const { count } = await db
-    .from("maskit_letters")
-    .select("id", { count: "exact", head: true });
-  if ((count ?? 0) >= MAX_WAITING) {
-    return Response.json(
-      { error: "the mailbox is full right now. try again later." },
-      { status: 503, headers: noStore }
     );
   }
 

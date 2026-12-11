@@ -5,8 +5,8 @@ const noStore = { "Cache-Control": "private, no-store" };
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /**
- * Open the oldest waiting letter. It's deleted in the same step, so each
- * letter is read by exactly one person. `exclude` skips your own letters.
+ * Open the newest letter in the mailbox (letters are kept, so many people
+ * can read the same one). `exclude` skips your own letters.
  */
 export async function POST(request: Request) {
   if (!areLettersEnabled()) return new Response(null, { status: 404 });
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     // No body is fine.
   }
 
-  const { data, error } = await db.rpc("maskit_take_letter", { p_exclude: exclude });
+  const { data, error } = await db.rpc("maskit_latest_letter", { p_exclude: exclude });
   if (error) {
     return Response.json({ error: "couldn't open the mailbox." }, { status: 500, headers: noStore });
   }

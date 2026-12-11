@@ -30,6 +30,7 @@ import { CameraCapture } from "./CameraCapture";
 import { EmojiPicker } from "./EmojiPicker";
 import { ImageShareDialog } from "./ImageShareDialog";
 import { LettersCard } from "./LettersCard";
+import { LettersCount } from "./LettersCount";
 import { OnlineBadge } from "./OnlineBadge";
 import { useStrangerChat, type SendResult } from "./useStrangerChat";
 
@@ -201,6 +202,11 @@ export function StrangerChat() {
         )}
 
         <div className="flex items-center gap-1.5">
+          {areLettersEnabled() && !inConversation && (
+            <span className="mr-1">
+              <LettersCount />
+            </span>
+          )}
           {chat.status === "chatting" && (
             <Button
               variant="ghost"
@@ -297,7 +303,7 @@ export function StrangerChat() {
                   saved anywhere: messages pass through live and vanish when the
                   chat ends.
                   {areLettersEnabled() &&
-                    " the only exception is a letter you choose to leave for the next stranger, kept until one person reads it."}
+                    " the only exception is a letter you choose to leave for strangers. letters are kept and shown to whoever opens the mailbox."}
                 </p>
                 <p className="mt-3 font-semibold">
                   🫵 your chat, your responsibility
