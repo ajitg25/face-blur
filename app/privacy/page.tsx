@@ -81,6 +81,16 @@ export default function PrivacyPage() {
               result and approve it, and only that masked version is sent. The
               original never leaves your browser.
             </p>
+            <p>
+              <strong>What you share is your responsibility.</strong> We
+              don&apos;t save chats, photos or any details about who you talked
+              to, so there is nothing for us to recover, review or delete later.
+              The same goes the other way: anything you send can be seen,
+              screenshotted or saved by the other person, and we can&apos;t take
+              it back. Don&apos;t share your name, phone number, location or
+              accounts, and only send photos you&apos;d be comfortable with a
+              stranger keeping.
+            </p>
           </ProseSection>
         )}
       </InfoPage>

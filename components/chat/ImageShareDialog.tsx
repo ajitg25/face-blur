@@ -237,6 +237,8 @@ export function ImageShareDialog({
             </Dialog.Title>
             <Dialog.Description className="text-sm text-muted-foreground">
               faces get masked on your device. the original never leaves it.
+              once sent, they can screenshot it, so share what you&apos;re ok
+              with.
             </Dialog.Description>
           </div>
 

@@ -205,6 +205,24 @@ export function StrangerChat() {
                 ))}
               </ul>
 
+              <div className="rounded-2xl border-2 border-dashed border-foreground/15 bg-background/60 p-4 text-[14px] leading-6">
+                <p className="font-semibold">
+                  🔒 we don&apos;t store your chats or any data
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  it all happens in your browser. no chats, pics or names are
+                  saved anywhere: messages pass through live and vanish when the
+                  chat ends.
+                </p>
+                <p className="mt-3 font-semibold">
+                  🫵 your chat, your responsibility
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  the stranger can screenshot anything you send, so only share
+                  what you&apos;re ok with.
+                </p>
+              </div>
+
               <label className="flex items-start gap-3 text-[15px]">
                 <Checkbox
                   checked={agreed}

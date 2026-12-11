@@ -203,7 +203,9 @@ export function useStrangerChat() {
           noShowTimerRef.current = null;
           setStatus("chatting");
           setMessages([
-            systemMessage("matched! you're both masked. say hi 👋"),
+            systemMessage(
+              "matched! you're both masked. nothing here is stored, it all stays in your browser. say hi 👋"
+            ),
           ]);
           trackEvent("chat_matched");
         }
