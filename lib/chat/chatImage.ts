@@ -17,7 +17,7 @@ export const IMAGE_CHUNK_CHARS = 60_000;
 /** Largest encoded image we send or accept (as a data URL string). */
 export const MAX_IMAGE_DATA_URL_CHARS = 240_000;
 export const MAX_IMAGE_CHUNKS = Math.ceil(
-  MAX_IMAGE_DATA_URL_CHARS / IMAGE_CHUNK_CHARS
+  MAX_IMAGE_DATA_URL_CHARS / IMAGE_CHUNK_CHARS,
 );
 export const IMAGE_DATA_URL_PREFIX = "data:image/jpeg;base64,";
 
@@ -26,18 +26,45 @@ const QUALITIES = [0.82, 0.7, 0.58];
 /** Emoji cover strength, same scale as the editor's intensity slider. */
 const EMOJI_INTENSITY = 85;
 
+/** How far each face's emoji was dragged, in source-image pixels. */
+export type EmojiOffsets = ReadonlyMap<number, { x: number; y: number }>;
+
+/** The sender's choices for one photo. */
+export interface ChatImageEdits {
+  emoji: string;
+  /** Face indexes left visible on purpose. */
+  unmasked: ReadonlySet<number>;
+  offsets: EmojiOffsets;
+}
+
 /** Where the emoji for `box` lands, as fractions of the image size. */
 export function emojiRectFraction(
   box: FaceBox,
   imageWidth: number,
-  imageHeight: number
+  imageHeight: number,
+  offset = { x: 0, y: 0 },
 ) {
-  const r = getEmojiCoverRect(box, EMOJI_INTENSITY);
+  const r = getEmojiCoverRect(box, EMOJI_INTENSITY, 1, offset.x, offset.y);
   return {
     left: r.x / imageWidth,
     top: r.y / imageHeight,
     width: r.width / imageWidth,
     height: r.height / imageHeight,
+  };
+}
+
+/** Keep a dragged emoji's centre inside the photo. */
+export function clampEmojiOffset(
+  box: FaceBox,
+  offset: { x: number; y: number },
+  imageWidth: number,
+  imageHeight: number,
+) {
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  return {
+    x: Math.min(imageWidth - cx, Math.max(-cx, offset.x)),
+    y: Math.min(imageHeight - cy, Math.max(-cy, offset.y)),
   };
 }
 
@@ -67,7 +94,10 @@ function drawWatermark(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const text = "masked with maskit.space";
-  const size = Math.max(11, Math.round(Math.min(canvas.width, canvas.height) * 0.028));
+  const size = Math.max(
+    11,
+    Math.round(Math.min(canvas.width, canvas.height) * 0.028),
+  );
   ctx.save();
   ctx.font = `600 ${size}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
   const padX = size * 0.6;
@@ -86,52 +116,62 @@ function drawWatermark(canvas: HTMLCanvasElement) {
   ctx.restore();
 }
 
-/**
- * Draw the photo with `emoji` over every face (except the indexes in
- * `unmasked`, which the sender chose to show) and encode it small enough
- * to send. Returns a JPEG data URL.
- */
-export function renderChatImage(
-  prepared: PreparedChatImage,
-  emoji: string,
-  unmasked: ReadonlySet<number> = new Set()
-): string {
-  const { image, faces } = prepared;
-  const srcW = image.naturalWidth;
-  const srcH = image.naturalHeight;
-  const canvas = document.createElement("canvas");
-  const masks = faces
-    .filter((_, i) => !unmasked.has(i))
-    .map((box) => ({
-    box,
-    effect: "emoji" as const,
-    intensity: EMOJI_INTENSITY,
-    emoji,
-  }));
+function masksFor(prepared: PreparedChatImage, edits: ChatImageEdits) {
+  return prepared.faces.flatMap((box, i) =>
+    edits.unmasked.has(i)
+      ? []
+      : [
+          {
+            box,
+            effect: "emoji" as const,
+            intensity: EMOJI_INTENSITY,
+            emoji: edits.emoji,
+            emojiOffset: edits.offsets.get(i),
+          },
+        ],
+  );
+}
 
-  let smallest = "";
+/**
+ * Draw the masked photo onto `canvas` at most `maxSide` px on its longest
+ * side. Used for the live preview and for the final encode, so what the
+ * sender sees is what gets sent.
+ */
+export function drawChatImage(
+  canvas: HTMLCanvasElement,
+  prepared: PreparedChatImage,
+  edits: ChatImageEdits,
+  maxSide = MAX_SIDES[0],
+): void {
+  const srcW = prepared.image.naturalWidth;
+  const srcH = prepared.image.naturalHeight;
+  const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+  renderFrameWithFaceMasks(
+    canvas,
+    prepared.image,
+    srcW,
+    srcH,
+    masksFor(prepared, edits),
+    srcW * scale,
+    srcH * scale,
+  );
+  drawWatermark(canvas);
+}
+
+/** Encode the masked photo small enough to send. Returns a JPEG data URL. */
+export function encodeChatImage(
+  prepared: PreparedChatImage,
+  edits: ChatImageEdits,
+): string {
+  const canvas = document.createElement("canvas");
   for (const maxSide of MAX_SIDES) {
-    const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
-    renderFrameWithFaceMasks(
-      canvas,
-      image,
-      srcW,
-      srcH,
-      masks,
-      srcW * scale,
-      srcH * scale
-    );
-    drawWatermark(canvas);
+    drawChatImage(canvas, prepared, edits, maxSide);
     for (const q of QUALITIES) {
       const url = canvas.toDataURL("image/jpeg", q);
-      if (!smallest || url.length < smallest.length) smallest = url;
       if (url.length <= MAX_IMAGE_DATA_URL_CHARS) return url;
     }
   }
-  if (smallest.length > MAX_IMAGE_DATA_URL_CHARS) {
-    throw new Error("This photo is too detailed to send. Try another one.");
-  }
-  return smallest;
+  throw new Error("This photo is too detailed to send. Try another one.");
 }
 
 export function splitIntoChunks(dataUrl: string): string[] {
