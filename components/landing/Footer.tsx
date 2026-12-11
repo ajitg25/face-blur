@@ -42,25 +42,25 @@ export function Footer() {
             </Link>
           )}
           <Link
-            href="/#features"
+            href="/features"
             className="transition-colors hover:text-foreground"
           >
             Features
           </Link>
           <Link
-            href="/#how-it-works"
+            href="/how-it-works"
             className="transition-colors hover:text-foreground"
           >
             How it works
           </Link>
           <Link
-            href="/#privacy"
+            href="/privacy"
             className="transition-colors hover:text-foreground"
           >
             Privacy
           </Link>
           <Link
-            href="/#faq"
+            href="/faq"
             className="transition-colors hover:text-foreground"
           >
             FAQ

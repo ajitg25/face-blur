@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/video", label: "Video Masking" },
   { href: "/blog", label: "Blog" },
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#privacy", label: "Privacy" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/features", label: "Features" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/faq", label: "FAQ" },
 ];
 
 export function Navbar() {
