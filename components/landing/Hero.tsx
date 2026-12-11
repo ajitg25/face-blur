@@ -3,9 +3,11 @@
 import { motion, type MotionProps } from "motion/react";
 import { Film, Image as ImageIcon, Lock, ShieldCheck } from "lucide-react";
 
+import { ChatBanner } from "@/components/chat/ChatBanner";
 import { UploadZone } from "@/components/landing/UploadZone";
 import { VideoUploadZone } from "@/components/video/VideoUploadZone";
 import { buttonVariants } from "@/components/ui/button";
+import { isChatEnabled } from "@/lib/chat/flag";
 import { cn } from "@/lib/utils";
 import { useVideoStore } from "@/store/video-store";
 
@@ -27,6 +29,8 @@ export function Hero() {
       />
       <div className="relative mx-auto w-full max-w-6xl px-4 pt-16 pb-8 sm:px-6 sm:pt-24">
         <div className="mx-auto max-w-3xl text-center">
+          {isChatEnabled() && <ChatBanner />}
+
           <motion.p
             {...fadeUp(0)}
             className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-xs"
