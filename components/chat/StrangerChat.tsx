@@ -36,6 +36,7 @@ import { useStrangerChat, type SendResult } from "./useStrangerChat";
 
 /** Where "feedback" goes: the creator's X profile. */
 const CREATOR_X_URL = "https://x.com/unfiltered_ajit";
+const BELT_URL = "https://thebelt.lol/";
 
 /** The one accent colour of the chat: acid lime with dark ink on top. */
 const LIME =
@@ -222,6 +223,16 @@ export function StrangerChat() {
               <span className="hidden sm:inline">report</span>
             </Button>
           )}
+          <a
+            href={BELT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="paid partnerships between creators and brands"
+            className="hidden h-7 items-center gap-1 rounded-[min(var(--radius-md),12px)] bg-yellow-300 px-2.5 text-[0.8rem] font-semibold text-yellow-950 transition-colors outline-none hover:bg-yellow-200 focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex [&_svg]:size-3.5"
+          >
+            the belt
+            <ArrowUpRight />
+          </a>
           <a
             href={CREATOR_X_URL}
             target="_blank"
