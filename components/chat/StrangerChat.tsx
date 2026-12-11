@@ -168,7 +168,7 @@ export function StrangerChat() {
       <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col">
         {chat.status === "idle" || chat.status === "error" ? (
           <div className="flex flex-1 flex-col justify-center px-4 py-8">
-            <div className="space-y-6 rounded-3xl border-2 border-foreground/10 bg-card/90 p-6 shadow-[0_6px_0_0] shadow-foreground/10 backdrop-blur-sm sm:p-8">
+            <div className="animate-[chat-card-in_380ms_cubic-bezier(0.2,0.9,0.3,1.2)] space-y-6 rounded-3xl border-2 border-foreground/10 bg-card/90 p-6 motion-reduce:animate-none shadow-[0_6px_0_0] shadow-foreground/10 backdrop-blur-sm sm:p-8">
               <div className="flex items-center gap-4">
                 <span className="grid size-20 shrink-0 -rotate-6 place-items-center rounded-3xl border-2 border-foreground/10 bg-background text-5xl">
                   {me}

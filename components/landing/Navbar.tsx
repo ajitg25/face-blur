@@ -1,8 +1,10 @@
 import Link from "next/link";
 
+import { ChatLaunchButton } from "@/components/chat/ChatLaunchButton";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
+import { isChatEnabled } from "@/lib/chat/flag";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -41,6 +43,13 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          {isChatEnabled() && (
+            <ChatLaunchButton>
+              <span aria-hidden>🎭</span>
+              <span className="hidden lg:inline">Talk to a stranger</span>
+              <span className="lg:hidden">Chat</span>
+            </ChatLaunchButton>
+          )}
           <ThemeToggle />
           <Link
             href="/#upload"

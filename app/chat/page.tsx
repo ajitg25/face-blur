@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { StrangerChat } from "@/components/chat/StrangerChat";
+import { isChatEnabled } from "@/lib/chat/flag";
 
 export const metadata: Metadata = {
   title: "Anonymous Chat with a Stranger",
@@ -12,5 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function ChatPage() {
+  if (!isChatEnabled()) notFound();
   return <StrangerChat />;
 }

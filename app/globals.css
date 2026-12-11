@@ -126,3 +126,13 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+/* Stranger chat: the start card pops in after the homepage launch. Transform
+   only (never opacity) so the heading paints immediately. */
+@keyframes chat-card-in {
+  from {
+    transform: translateY(14px) scale(0.97) rotate(-0.6deg);
+  }
+  to {
+    transform: none;
+  }
+}

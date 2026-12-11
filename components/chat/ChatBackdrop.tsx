@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
  * A static wall of mask stickers behind the chat. Placement is fixed (not
  * random) so server and client render the same thing.
  */
-const STICKERS = [
+export const STICKERS = [
   { e: "👽", top: "9%", left: "5%", r: -14, size: "text-5xl" },
   { e: "🐸", top: "26%", left: "13%", r: 9, size: "text-4xl", wide: true },
   { e: "🤡", top: "48%", left: "4%", r: -6, size: "text-5xl" },
@@ -21,6 +21,23 @@ const STICKERS = [
   { e: "🫠", top: "18%", left: "72%", r: 14, size: "text-3xl", wide: true },
 ] as const;
 
+export type Sticker = (typeof STICKERS)[number];
+
+/** Look of one sticker; shared with the homepage-to-chat launch animation. */
+export function stickerClass(s: Sticker): string {
+  return cn(
+    "-translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-foreground/10 bg-card p-2 leading-none shadow-[0_2px_0_0] shadow-foreground/10 select-none",
+    s.size,
+    "wide" in s && s.wide ? "hidden md:block" : "block"
+  );
+}
+
+/** The dot grid behind the stickers. */
+export const DOT_GRID_STYLE = {
+  backgroundImage: "radial-gradient(currentColor 1.2px, transparent 1.2px)",
+  backgroundSize: "22px 22px",
+} as const;
+
 export function ChatBackdrop({ quiet }: { quiet: boolean }) {
   return (
     <div
@@ -30,11 +47,7 @@ export function ChatBackdrop({ quiet }: { quiet: boolean }) {
       {/* dot grid */}
       <div
         className="absolute inset-0 text-foreground/[0.09]"
-        style={{
-          backgroundImage:
-            "radial-gradient(currentColor 1.2px, transparent 1.2px)",
-          backgroundSize: "22px 22px",
-        }}
+        style={DOT_GRID_STYLE}
       />
       <div
         className={cn(
@@ -45,11 +58,7 @@ export function ChatBackdrop({ quiet }: { quiet: boolean }) {
         {STICKERS.map((s) => (
           <span
             key={s.e}
-            className={cn(
-              "absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-foreground/10 bg-card p-2 leading-none shadow-[0_2px_0_0] shadow-foreground/10 select-none",
-              s.size,
-              "wide" in s && s.wide ? "hidden md:block" : "block"
-            )}
+            className={cn("absolute", stickerClass(s))}
             style={{ top: s.top, left: s.left, rotate: `${s.r}deg` }}
           >
             {s.e}

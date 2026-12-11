@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
       process.env.SUPABASE_PUBLISHABLE_KEY ||
       "",
+    // Feature flag for stranger chat: set CHAT_ENABLED=false and redeploy
+    // to hide /chat (404) and every chat entry point. Unset means on.
+    CHAT_ENABLED: process.env.CHAT_ENABLED ?? "",
   },
   turbopack: {
     rules: {
