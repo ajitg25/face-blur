@@ -82,6 +82,13 @@ export default function PrivacyPage() {
               original never leaves your browser.
             </p>
             <p>
+              If you leave &ldquo;show my country&rdquo; on, the stranger sees
+              your country flag. It comes from the country our host (Vercel)
+              detects for your connection; your IP address itself is never
+              shown to anyone or stored. Turn it off before you start and they
+              see 🌍 instead.
+            </p>
+            <p>
               <strong>What you share is your responsibility.</strong> We
               don&apos;t save chats, photos or any details about who you talked
               to, so there is nothing for us to recover, review or delete later.

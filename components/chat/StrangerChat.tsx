@@ -18,6 +18,8 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
+import { countryFlag, countryName } from "@/lib/chat/country";
 import { CHAT_MASKS } from "@/lib/chat/masks";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat/messages";
 import { cn } from "@/lib/utils";
@@ -150,6 +152,25 @@ export function StrangerChat() {
             <span className="px-1 text-muted-foreground">×</span>
             <span className="text-muted-foreground">them</span>
             <span className="text-xl leading-none">{them}</span>
+            {chat.partnerCountry && (
+              <span
+                className="text-xl leading-none"
+                title={
+                  chat.partnerCountry === "hidden"
+                    ? "they keep their country hidden"
+                    : `from ${countryName(chat.partnerCountry)}`
+                }
+                aria-label={
+                  chat.partnerCountry === "hidden"
+                    ? "Country hidden"
+                    : `From ${countryName(chat.partnerCountry)}`
+                }
+              >
+                {chat.partnerCountry === "hidden"
+                  ? "🌍"
+                  : countryFlag(chat.partnerCountry)}
+              </span>
+            )}
           </p>
         )}
 
@@ -199,6 +220,26 @@ export function StrangerChat() {
                   </Button>
                 </div>
               </div>
+
+              {chat.myCountry && (
+                <label className="flex w-fit items-center gap-3 rounded-xl border border-border bg-background/60 px-3 py-2 text-[15px]">
+                  <Switch
+                    checked={chat.showCountry}
+                    onCheckedChange={(v) => chat.setShowCountry(v === true)}
+                  />
+                  <span>
+                    show my country{" "}
+                    <span className="text-lg leading-none">
+                      {chat.showCountry ? countryFlag(chat.myCountry) : "🌍"}
+                    </span>{" "}
+                    <span className="text-muted-foreground">
+                      {chat.showCountry
+                        ? countryName(chat.myCountry).toLowerCase()
+                        : "hidden"}
+                    </span>
+                  </span>
+                </label>
+              )}
 
               <div className="space-y-3">
                 <h1 className="text-[2.1rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">

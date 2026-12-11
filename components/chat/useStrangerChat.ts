@@ -27,6 +27,7 @@ import {
   IMAGE_CHUNK_CHARS,
   splitIntoChunks,
 } from "@/lib/chat/chatImage";
+import { isCountryCode } from "@/lib/chat/country";
 import { isChatMask, randomMask, type ChatMask } from "@/lib/chat/masks";
 import { getChatClient } from "@/lib/chat/supabase";
 
@@ -93,6 +94,28 @@ export function useStrangerChat() {
   const [error, setError] = useState<string | null>(null);
   const [rolledMask, setRolledMask] = useState<ChatMask | null>(null);
   const [partnerMask, setPartnerMask] = useState<ChatMask | null>(null);
+  /** This visitor's country code from /api/geo, or null if unknown. */
+  const [myCountry, setMyCountry] = useState<string | null>(null);
+  /** Whether to share myCountry with strangers (on by default). */
+  const [showCountry, setShowCountry] = useState(true);
+  /** "XX" code, "hidden" when they chose not to share, or null before match. */
+  const [partnerCountry, setPartnerCountry] = useState<string | null>(null);
+  const sharedCountryRef = useRef<string | null>(null);
+  useEffect(() => {
+    sharedCountryRef.current = showCountry ? myCountry : null;
+  }, [showCountry, myCountry]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/geo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { country?: unknown } | null) => {
+        if (!cancelled && isCountryCode(data?.country)) setMyCountry(data.country);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const initialMask = useSyncExternalStore(
     noopSubscribe,
     () => tabMask,
@@ -196,8 +219,15 @@ export function useStrangerChat() {
         if (gen !== genRef.current) return;
         const state = room.presenceState();
         const present = Object.keys(state);
-        const theirMask = (state[partnerId]?.[0] as { mask?: unknown })?.mask;
-        if (isChatMask(theirMask)) setPartnerMask(theirMask);
+        const theirMeta = state[partnerId]?.[0] as
+          | { mask?: unknown; country?: unknown }
+          | undefined;
+        if (isChatMask(theirMeta?.mask)) setPartnerMask(theirMeta.mask);
+        if (theirMeta) {
+          setPartnerCountry(
+            isCountryCode(theirMeta.country) ? theirMeta.country : "hidden"
+          );
+        }
         if (statusRef.current === "connecting" && present.includes(partnerId)) {
           if (noShowTimerRef.current) clearTimeout(noShowTimerRef.current);
           noShowTimerRef.current = null;
@@ -300,7 +330,11 @@ export function useStrangerChat() {
       room.subscribe((state) => {
         if (gen !== genRef.current) return;
         if (state === "SUBSCRIBED") {
-          void room.track({ id: me, mask: myMaskRef.current });
+          void room.track({
+            id: me,
+            mask: myMaskRef.current,
+            country: sharedCountryRef.current,
+          });
         }
       });
 
@@ -430,6 +464,7 @@ export function useStrangerChat() {
     setEndReason(null);
     setMessages([]);
     setPartnerMask(null);
+    setPartnerCountry(null);
     setStrangerTyping(false);
     joinLobby();
     trackEvent("chat_search");
@@ -545,6 +580,7 @@ export function useStrangerChat() {
       setMessages([]);
       setStrangerTyping(false);
       setPartnerMask(null);
+      setPartnerCountry(null);
       setEndReason(null);
     };
   }, [clearTimers, leaveLobby, leaveRoom]);
@@ -556,6 +592,10 @@ export function useStrangerChat() {
 
   return {
     myMask,
+    myCountry,
+    showCountry,
+    setShowCountry,
+    partnerCountry,
     partnerMask,
     rerollMask,
     status,
