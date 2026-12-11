@@ -534,6 +534,16 @@ export function useStrangerChat() {
       genRef.current += 1;
       clearTimers();
       onPageHide();
+      // Next keeps this page alive (hidden) after Back and restores its
+      // state on Forward. The connection is gone now, so start fresh
+      // instead of showing a dead conversation.
+      partnerRef.current = null;
+      statusRef.current = "idle";
+      setStatusState("idle");
+      setMessages([]);
+      setStrangerTyping(false);
+      setPartnerMask(null);
+      setEndReason(null);
     };
   }, [clearTimers, leaveLobby, leaveRoom]);
 

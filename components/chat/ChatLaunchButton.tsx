@@ -91,9 +91,25 @@ export function ChatLaunchButton({ className, children }: ChatLaunchButtonProps)
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState<Origin | null>(null);
 
+  const navTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     router.prefetch("/chat");
   }, [router]);
+
+  // With cacheComponents, Next keeps the page we left alive (hidden) and
+  // restores it with its state on Back. Effects are torn down when it is
+  // hidden, so reset the launch here or the overlay would cover the page
+  // when the person comes back.
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
+      }
+      setOrigin(null);
+    };
+  }, []);
 
   const launch = () => {
     if (origin) return;
@@ -109,7 +125,10 @@ export function ChatLaunchButton({ className, children }: ChatLaunchButtonProps)
       w: window.innerWidth,
       h: window.innerHeight,
     });
-    window.setTimeout(() => router.push("/chat"), LAUNCH_MS);
+    navTimerRef.current = window.setTimeout(() => {
+      navTimerRef.current = null;
+      router.push("/chat");
+    }, LAUNCH_MS);
   };
 
   return (
