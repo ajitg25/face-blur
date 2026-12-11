@@ -26,8 +26,9 @@ const nextConfig: NextConfig = {
     // can never be matched with (or counted as) real visitors.
     CHAT_CHANNEL_PREFIX:
       process.env.VERCEL_ENV === "production" ? "maskit" : "maskit-dev",
-    // "Leave a letter for the next stranger". Needs the maskit_letters table
-    // and SUPABASE_SECRET_KEY on the server; off until set to "true".
+    // "Leave a letter for the next stranger". On by default; set
+    // LETTERS_ENABLED=false to turn it off. Needs the maskit_letters table
+    // and SUPABASE_SECRET_KEY on the server.
     LETTERS_ENABLED: process.env.LETTERS_ENABLED ?? "",
   },
   turbopack: {

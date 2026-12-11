@@ -7,7 +7,11 @@ export function isChatEnabled(): boolean {
   return process.env.CHAT_ENABLED !== "false";
 }
 
-/** Letters for the next stranger; off until LETTERS_ENABLED=true. */
+/**
+ * Letters for the next stranger: on with chat, unless LETTERS_ENABLED is
+ * "false". Where the server has no SUPABASE_SECRET_KEY (local dev, Vercel
+ * previews) the letters UI hides itself, see LettersCard.
+ */
 export function areLettersEnabled(): boolean {
-  return isChatEnabled() && process.env.LETTERS_ENABLED === "true";
+  return isChatEnabled() && process.env.LETTERS_ENABLED !== "false";
 }

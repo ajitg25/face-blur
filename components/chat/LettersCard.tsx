@@ -55,6 +55,8 @@ export function LettersCard({
   accentClassName: string;
 }) {
   const [visible, setVisible] = useState(false);
+  /** Only show the mailbox when the server can actually reach it. */
+  const [available, setAvailable] = useState(false);
   const [mode, setMode] = useState<Mode>({ kind: "menu" });
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -62,10 +64,20 @@ export function LettersCard({
 
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    fetch("/api/letters")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { count?: unknown } | null) => {
+        if (!cancelled) setAvailable(typeof data?.count === "number");
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, []);
 
-  if (!visible) return null;
+  if (!visible || !available) return null;
 
   const open = async () => {
     setError("");
