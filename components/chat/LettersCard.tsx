@@ -14,8 +14,6 @@ import { cn } from "@/lib/utils";
 
 import { LETTER_SENT_EVENT } from "./LettersCount";
 
-/** How long someone waits for a match before the mailbox shows up. */
-const SHOW_AFTER_MS = 8000;
 const MINE_KEY = "maskit-my-letters";
 
 type Mode =
@@ -50,11 +48,15 @@ function rememberMine(id: string) {
 export function LettersCard({
   showCountry,
   accentClassName,
+  waiting,
+  className,
 }: {
   showCountry: boolean;
   accentClassName: string;
+  /** True on the "finding your stranger" screen, false on the start screen. */
+  waiting: boolean;
+  className?: string;
 }) {
-  const [visible, setVisible] = useState(false);
   /** Only show the mailbox when the server can actually reach it. */
   const [available, setAvailable] = useState(false);
   const [mode, setMode] = useState<Mode>({ kind: "menu" });
@@ -63,7 +65,6 @@ export function LettersCard({
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
     let cancelled = false;
     fetch("/api/letters")
       .then((r) => (r.ok ? r.json() : null))
@@ -73,11 +74,10 @@ export function LettersCard({
       .catch(() => {});
     return () => {
       cancelled = true;
-      clearTimeout(t);
     };
   }, []);
 
-  if (!visible || !available) return null;
+  if (!available) return null;
 
   const open = async () => {
     setError("");
@@ -139,14 +139,22 @@ export function LettersCard({
   return (
     <section
       aria-label="Letters from strangers"
-      className="mt-2 w-full max-w-sm animate-[chat-card-in_380ms_cubic-bezier(0.2,0.9,0.3,1.2)] rounded-3xl border-2 border-foreground/10 bg-card p-5 text-left shadow-[0_4px_0_0] shadow-foreground/10 motion-reduce:animate-none"
+      className={cn(
+        "w-full animate-[chat-card-in_380ms_cubic-bezier(0.2,0.9,0.3,1.2)] rounded-3xl border-2 border-foreground/10 bg-card p-5 text-left shadow-[0_4px_0_0] shadow-foreground/10 motion-reduce:animate-none",
+        className
+      )}
     >
       {mode.kind === "menu" && (
         <div className="space-y-3">
-          <p className="text-lg font-semibold">taking a while? 💌</p>
+          <p className="text-lg font-semibold">
+            {waiting ? "while you wait 💌" : "letters from strangers 💌"}
+          </p>
           <p className="text-sm text-muted-foreground">
             read the newest letter a stranger left, or leave one for the next
-            person. you stay in line for a chat either way.
+            person.
+            {waiting
+              ? " you stay in line for a chat either way."
+              : " no chat needed."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="h-10 rounded-xl" onClick={open}>
@@ -236,8 +244,8 @@ export function LettersCard({
         <div className="space-y-2">
           <p className="text-lg font-semibold">sent ✉️</p>
           <p className="text-sm text-muted-foreground">
-            the next strangers to open the mailbox will read it. you&apos;re
-            still in line for a chat.
+            the next strangers to open the mailbox will read it.
+            {waiting && " you're still in line for a chat."}
           </p>
         </div>
       )}

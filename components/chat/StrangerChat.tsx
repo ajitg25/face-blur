@@ -343,6 +343,14 @@ export function StrangerChat() {
               </Button>
               <OnlineBadge className="ml-0.5" />
             </div>
+            {areLettersEnabled() && (
+              <LettersCard
+                waiting={false}
+                showCountry={chat.showCountry}
+                accentClassName={LIME}
+                className="mt-4"
+              />
+            )}
           </div>
         ) : chat.status === "searching" || chat.status === "connecting" ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6 text-center">
@@ -371,8 +379,10 @@ export function StrangerChat() {
             </Button>
             {chat.status === "searching" && areLettersEnabled() && (
               <LettersCard
+                waiting
                 showCountry={chat.showCountry}
                 accentClassName={LIME}
+                className="mt-2 max-w-sm"
               />
             )}
           </div>
