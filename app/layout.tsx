@@ -70,11 +70,23 @@ export const metadata: Metadata = {
     siteName: "Maskit",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    // A plain static file (no "?hash" query, real .png extension) so every
+    // link-preview scraper can fetch it, not just the big social networks.
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Maskit | Mask anything. Share confidently.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
   },
 };
 
