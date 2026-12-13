@@ -11,7 +11,7 @@ import { getAllBlogPosts, getBlogCategories, SITE_URL } from "@/lib/blog";
 
 const BLOG_TITLE = "Privacy & Photo Security Blog";
 const BLOG_DESCRIPTION =
-  "Practical guides on blurring faces for social media, stripping EXIF GPS metadata, stopping AI scraping, and editing photos and videos 100% locally in your browser.";
+  "Guides on blurring faces for social media, stripping EXIF GPS metadata, stopping AI scraping, and editing photos and videos locally in your browser.";
 
 export const metadata: Metadata = {
   title: BLOG_TITLE,

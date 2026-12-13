@@ -132,9 +132,9 @@ export const CHAT_POSTS: readonly BlogPost[] = [
   },
   {
     slug: "omegle-alternative-anonymous-chat",
-    title: "Omegle Alternative: Anonymous Chat Where Your Face Stays Hidden",
+    title: "Omegle Alternative: Anonymous Chat, Face Hidden",
     description:
-      "Omegle shut down in November 2023. Maskit chat is a free, no sign up way to talk to random strangers, with emoji masks and photos that hide faces before they're sent.",
+      "Omegle shut down in 2023. Maskit chat is a free, no-signup way to talk to strangers, with emoji masks and photos that hide faces before sending.",
     category: "Anonymous Chat",
     publishedAt: "2026-12-11",
     updatedAt: "2026-12-11",

@@ -2,6 +2,7 @@ import { MaskitApp } from "@/components/maskit-app";
 import {
   createFaqSchema,
   createHowToSchema,
+  createOrganizationSchema,
   createWebAppSchema,
   JsonLd,
 } from "@/components/seo/JsonLd";
@@ -23,6 +24,7 @@ const HOME_SCHEMA = createWebAppSchema({
   ],
 });
 
+const HOME_ORGANIZATION_SCHEMA = createOrganizationSchema();
 const HOME_FAQ_SCHEMA = createFaqSchema(HOME_FAQS);
 
 const HOME_HOWTO_SCHEMA = createHowToSchema({
@@ -36,6 +38,7 @@ const HOME_HOWTO_SCHEMA = createHowToSchema({
 export default function Home() {
   return (
     <>
+      <JsonLd data={HOME_ORGANIZATION_SCHEMA} />
       <JsonLd data={HOME_SCHEMA} />
       <JsonLd data={HOME_FAQ_SCHEMA} />
       <JsonLd data={HOME_HOWTO_SCHEMA} />

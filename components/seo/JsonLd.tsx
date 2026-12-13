@@ -45,6 +45,20 @@ interface ArticleSchemaInput {
   section?: string;
 }
 
+/** Builds Schema.org Organization structured data for Maskit. */
+export function createOrganizationSchema(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Maskit",
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.png`,
+    description:
+      "Free, browser-based photo and video face anonymizer with 100% local on-device processing.",
+    sameAs: ["https://x.com/unfiltered_ajit"],
+  };
+}
+
 /** Builds Schema.org WebApplication structured data for a Maskit tool page. */
 export function createWebAppSchema({
   name,
