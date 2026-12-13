@@ -85,3 +85,36 @@ export async function exportProcessedImage(
     size: blob.size,
   };
 }
+
+/**
+ * Render the processed image at full original dimensions and copy it to the
+ * system clipboard as a PNG blob.
+ */
+export async function copyProcessedImageToClipboard(
+  sourceImage: HTMLImageElement,
+  options: ProcessImageOptions
+): Promise<void> {
+  if (
+    typeof ClipboardItem === "undefined" ||
+    !navigator.clipboard?.write ||
+    typeof navigator.clipboard.write !== "function"
+  ) {
+    throw new Error("This browser can't copy images to the clipboard.");
+  }
+
+  const canvas = renderFullResolutionCanvas(sourceImage, options);
+  const blob = await canvasToBlob(canvas, "image/png");
+
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({ "image/png": blob }),
+    ]);
+  } catch {
+    throw new Error("Couldn't copy the image. Your browser may have blocked clipboard access.");
+  }
+
+  trackEvent("image_copied", {
+    effect: options.effect,
+    faces_hidden: options.faces.length,
+  });
+}

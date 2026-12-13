@@ -3,8 +3,14 @@ import { create } from "zustand";
 
 import { trackEvent } from "@/lib/analytics";
 import { detectFacesInImage } from "@/lib/face-detection";
-import { exportProcessedImage } from "@/lib/image-export";
-import { clampEmojiScale } from "@/lib/image-processing";
+import {
+  copyProcessedImageToClipboard,
+  exportProcessedImage,
+} from "@/lib/image-export";
+import {
+  clampEmojiScale,
+  type ProcessImageOptions,
+} from "@/lib/image-processing";
 import { createFaceThumbnail, loadImageFromFile } from "@/lib/image-utils";
 import type {
   BlurEffect,
@@ -110,6 +116,8 @@ export interface EditorActions {
 
   setExportStatus: (status: ExportStatus) => void;
   exportImage: (format: ExportFormat) => Promise<boolean>;
+  /** Copy the masked image to the clipboard as a PNG. */
+  copyImage: () => Promise<boolean>;
   resetSettings: () => void;
   reset: () => void;
   clearSession: () => void;
@@ -154,6 +162,52 @@ const initialState: EditorState = {
 function clampZoom(value: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(value * 100) / 100));
 }
+
+/** Everything export and clipboard copy need to render the masked image. */
+function buildRenderPayload(
+  state: EditorState
+): {
+  imageElement: HTMLImageElement;
+  metadata: ImageMetadata;
+  options: ProcessImageOptions;
+} | null {
+  const {
+    imageElement,
+    imageMetadata,
+    detectedFaces,
+    selectedFaceIds,
+    effectType,
+    blurIntensity,
+    solidColor,
+    faceEmoji,
+  } = state;
+
+  if (!imageElement || !imageMetadata) return null;
+
+  const faces = detectedFaces
+    .filter((f) => selectedFaceIds.includes(f.id))
+    .map((f) => ({
+      id: f.id,
+      box: f.box,
+      emojiScale: f.emojiScale,
+      emojiOffset: f.emojiOffset,
+      style: f.style,
+    }));
+
+  return {
+    imageElement,
+    metadata: imageMetadata,
+    options: {
+      faces,
+      effect: effectType,
+      intensity: blurIntensity,
+      solidColor,
+      emoji: faceEmoji,
+    },
+  };
+}
+
+
 
 export const useEditorStore = create<EditorStore>((set, get) => ({
   ...initialState,
@@ -503,46 +557,21 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   setExportStatus: (status) => set({ exportStatus: status }),
 
   exportImage: async (format) => {
-    const {
-      imageElement,
-      imageMetadata,
-      detectedFaces,
-      selectedFaceIds,
-      effectType,
-      blurIntensity,
-      solidColor,
-      faceEmoji,
-      exportStatus,
-    } = get();
-
-    if (!imageElement || !imageMetadata || exportStatus === "exporting") {
+    const payload = buildRenderPayload(get());
+    if (!payload || get().exportStatus === "exporting") {
       return false;
     }
+
+    const { imageElement, metadata, options } = payload;
 
     set({ exportStatus: "exporting" });
 
     try {
-      const selectedFaces = detectedFaces
-        .filter((f) => selectedFaceIds.includes(f.id))
-        .map((f) => ({
-          id: f.id,
-          box: f.box,
-          emojiScale: f.emojiScale,
-          emojiOffset: f.emojiOffset,
-          style: f.style,
-        }));
-
       const result = await exportProcessedImage(
         imageElement,
-        {
-          faces: selectedFaces,
-          effect: effectType,
-          intensity: blurIntensity,
-          solidColor,
-          emoji: faceEmoji,
-        },
+        options,
         format,
-        imageMetadata.name
+        metadata.name
       );
 
       set({ exportStatus: "success" });
@@ -551,6 +580,28 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     } catch (err) {
       set({ exportStatus: "error" });
       toast.error(err instanceof Error ? err.message : "Failed to export image.");
+      return false;
+    }
+  },
+
+  copyImage: async () => {
+    const payload = buildRenderPayload(get());
+    if (!payload || get().exportStatus === "exporting") {
+      return false;
+    }
+
+    set({ exportStatus: "exporting" });
+
+    try {
+      await copyProcessedImageToClipboard(payload.imageElement, payload.options);
+      set({ exportStatus: "success" });
+      toast.success("Copied masked PNG to clipboard.");
+      return true;
+    } catch (err) {
+      set({ exportStatus: "error" });
+      toast.error(
+        err instanceof Error ? err.message : "Failed to copy image to clipboard."
+      );
       return false;
     }
   },

@@ -53,6 +53,7 @@ export function FaceSidebar() {
   const setFaceEmojiScale = useEditorStore((s) => s.setFaceEmojiScale);
   const resetFaceEmoji = useEditorStore((s) => s.resetFaceEmoji);
   const exportImage = useEditorStore((s) => s.exportImage);
+  const copyImage = useEditorStore((s) => s.copyImage);
 
   const allStyle: MaskStyle = { effect, intensity, solidColor, emoji };
   const focusedIndex = Math.max(
@@ -153,6 +154,7 @@ export function FaceSidebar() {
         format={format}
         onFormatChange={setFormat}
         onDownload={() => void exportImage(format)}
+        onCopy={() => void copyImage()}
         disabled={!imageElement}
         busy={exportStatus === "exporting"}
         info={

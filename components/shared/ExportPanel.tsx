@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Download, LoaderCircle, ShieldCheck } from "lucide-react";
+import { ClipboardCopy, Download, LoaderCircle, ShieldCheck } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ interface ExportPanelProps<F extends string> {
   format: F;
   onFormatChange: (format: F) => void;
   onDownload: () => void;
+  /** Copies the masked PNG to the clipboard. Only the image editor passes this. */
+  onCopy?: () => void;
   disabled: boolean;
   busy: boolean;
   /** 0–1 progress; when set while busy, shows a progress bar + cancel. */
@@ -30,6 +32,7 @@ export function ExportPanel<F extends string>({
   format,
   onFormatChange,
   onDownload,
+  onCopy,
   disabled,
   busy,
   progress,
@@ -93,18 +96,36 @@ export function ExportPanel<F extends string>({
           ) : null}
         </div>
       ) : (
-        <Button
-          className="w-full shadow-xs"
-          onClick={onDownload}
-          disabled={disabled || busy}
-        >
-          {busy ? (
-            <LoaderCircle className="size-3.5 animate-spin" />
-          ) : (
-            <Download className="size-3.5" />
-          )}
-          <span>Download {format.toUpperCase()}</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            className="flex-1 shadow-xs"
+            onClick={onDownload}
+            disabled={disabled || busy}
+          >
+            {busy ? (
+              <LoaderCircle className="size-3.5 animate-spin" />
+            ) : (
+              <Download className="size-3.5" />
+            )}
+            <span>Download {format.toUpperCase()}</span>
+          </Button>
+          {onCopy ? (
+            <Button
+              variant="outline"
+              onClick={onCopy}
+              disabled={disabled || busy}
+              aria-label="Copy masked PNG to clipboard"
+              title="Copy masked PNG to clipboard"
+            >
+              {busy ? (
+                <LoaderCircle className="size-3.5 animate-spin" />
+              ) : (
+                <ClipboardCopy className="size-3.5" />
+              )}
+              <span>Copy PNG</span>
+            </Button>
+          ) : null}
+        </div>
       )}
 
       {error ? (
