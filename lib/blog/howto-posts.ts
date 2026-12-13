@@ -258,7 +258,7 @@ export const HOWTO_POSTS: readonly BlogPost[] = [
     slug: "blur-child-face-before-posting",
     title: "How to Blur Your Child's Face Before Posting Online",
     description:
-      "Share family and school photos without showing your child's face. A simple routine to hide kids' faces, check the background, and strip location data before you post.",
+      "Share family and school photos without showing your child's face. Hide kids' faces, check backgrounds, and strip GPS metadata before posting.",
     category: "Social Media Privacy",
     publishedAt: "2026-12-10",
     updatedAt: "2026-12-10",

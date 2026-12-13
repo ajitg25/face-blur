@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Privacy: Your Photos Never Leave Your Device";
 const DESCRIPTION =
-  "How Maskit handles your data: photos and videos are processed only in your browser, exports strip EXIF and GPS data, and analytics never include images or file names.";
+  "How Maskit handles your data: photos and videos stay in your browser, exports strip EXIF and GPS metadata, and analytics never log files or images.";
 
 export const metadata = pageMetadata("/privacy", TITLE, DESCRIPTION);
 

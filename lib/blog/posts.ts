@@ -3,9 +3,9 @@ import type { BlogPost } from "./types";
 export const BLOG_POSTS: readonly BlogPost[] = [
   {
     slug: "why-blur-faces-social-media",
-    title: "Why Blurring Faces Before Posting on Social Media Matters More Than Ever",
+    title: "Why Blurring Faces Before Posting Matters More Today",
     description:
-      "From protecting children and bystanders to stopping automated facial recognition scraping, learn why masking faces before you post is an essential modern privacy habit.",
+      "Protect children and bystanders and stop facial recognition scraping. Learn why masking faces before posting is an essential privacy habit.",
     category: "Social Media Privacy",
     publishedAt: "2026-12-01",
     updatedAt: "2026-12-05",
@@ -137,7 +137,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: "can-ai-unblur-pixelated-faces",
-    title: "Can AI Unblur or Reverse Pixelated Faces? What Actually Works",
+    title: "Can AI Unblur Pixelated Faces? What Actually Works",
     description:
       "Learn when Gaussian blur and pixelation can be guessed by AI upscalers, why reversible editor layers are dangerous, and how to choose the safest masking style.",
     category: "Security & Redaction",
@@ -265,7 +265,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: "exif-metadata-gps-photo-privacy",
-    title: "Hidden EXIF & GPS Data in Photos: Why Stripping Metadata Matters Before Sharing",
+    title: "Hidden EXIF & GPS in Photos: Strip Metadata First",
     description:
       "Every smartphone photo quietly embeds camera settings, timestamps, and often exact GPS coordinates. Here is what EXIF exposes and how to wipe it cleanly.",
     category: "Metadata & Files",
@@ -366,7 +366,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: "client-side-vs-cloud-face-blur",
-    title: "Browser-Only vs. Cloud Face Blur Tools: The Hidden Privacy Trade-Off",
+    title: "Browser vs. Cloud Face Blur: The Privacy Trade-Off",
     description:
       "Why uploading sensitive photos to a cloud anonymizer defeats the point of blurring them, and how WebAssembly and WebCodecs make 100% local masking possible.",
     category: "Security & Redaction",
@@ -484,7 +484,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
   },
   {
     slug: "blur-faces-in-social-videos-guide",
-    title: "How to Blur Faces in Reels, Shorts, and TikTok Videos Without Losing Audio",
+    title: "Blur Faces in Reels, Shorts & TikTok With Audio Intact",
     description:
       "A step-by-step workflow for tracking moving faces across video frames, keeping yourself visible while masking bystanders, and exporting MP4/WebM locally.",
     category: "Video & Creators",

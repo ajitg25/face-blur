@@ -6,7 +6,7 @@ export const ENGINEERING_POSTS: readonly BlogPost[] = [
     slug: "how-face-tracking-works-in-the-browser",
     title: "How We Track Faces Across Video Frames in the Browser",
     description:
-      "A plain-English look at how Maskit turns face detections into one steady track per person, fills short gaps, handles people crossing paths, and flags the moments it's unsure about.",
+      "How Maskit turns face detections into one steady track per person, bridges short gaps, handles crossing paths, and flags uncertain frames.",
     category: "How It Works",
     publishedAt: "2026-12-11",
     updatedAt: "2026-12-11",
